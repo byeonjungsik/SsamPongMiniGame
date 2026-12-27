@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎼 쌈뽕 AI 악보 채보 스튜디오 (멜로디 · 반주 분리 & 악보 생성)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="btn-hub">🏠 게임 허브</a>
+        <span class="brand-icon">🎼</span>
+        <div class="brand-text">
+          <h1>쌈뽕 AI 악보 채보 스튜디오</h1>
+          <span class="brand-sub">노래를 들으면 멜로디(높은음자리표)와 반주 코드(낮은음자리표)를 자동 분리해 악보로 변환합니다</span>
+        </div>
+      </div>
+
+      <div class="status-badge" id="engine-status">✨ 대기 중 — 노래를 들려주거나 파일을 올려주세요</div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="studio-main">
+      <!-- Top Input & Real-Time Analyzer Grid -->
+      <section class="input-grid">
+        <!-- Card 1: Live Mic Listening -->
+        <div class="card mic-card">
+          <div class="card-head">
+            <span class="card-title">🎙️ 실시간 노래 듣기 (마이크)</span>
+            <span class="rec-timer" id="rec-timer">00:00</span>
+          </div>
+          <p class="card-desc">스피커 노래, 피아노 연주, 허밍을 마이크로 들려주면 멜로디와 반주 코드를 실시간 캐치합니다.</p>
+          <div class="mic-actions">
+            <button id="btn-mic-toggle" class="btn btn-rose">🎙️ 듣기 시작</button>
+          </div>
+        </div>
+
+        <!-- Card 2: Audio File Upload -->
+        <div class="card upload-card" id="drop-zone">
+          <div class="card-head">
+            <span class="card-title">📂 음원 파일 업로드</span>
+            <span class="mini-tag">MP3 · WAV · OGG · M4A</span>
+          </div>
+          <p class="card-desc">PC의 노래 파일을 끌어다 놓거나 선택하면 자동으로 멜로디와 반주 악보를 채보합니다. (최대 90초 분석)</p>
+          <label class="btn btn-primary file-label" for="audio-file-input">
+            📁 오디오 파일 선택
+            <input type="file" id="audio-file-input" accept="audio/*" hidden>
+          </label>
+        </div>
+
+        <!-- Card 3: Built-in Real Audio Demos -->
+        <div class="card demo-card">
+          <div class="card-head">
+            <span class="card-title">🎹 실제 오디오 즉시 테스트</span>
+            <span class="mini-tag">폴리포닉 원음 합성 → DSP 채보</span>
+          </div>
+          <p class="card-desc">파일이 없어도 버튼 하나로 멜로디+반주 혼합 오디오를 생성해 실시간 채보 과정을 체험해 보세요!</p>
+          <div class="demo-btn-row">
+            <button class="btn btn-ghost demo-btn" data-demo="twinkle">⭐ 작은 별</button>
+            <button class="btn btn-ghost demo-btn" data-demo="schoolbell">🔔 학교종</button>
+            <button class="btn btn-ghost demo-btn" data-demo="canon">🎹 캐논 테마</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real-Time Dual-Band Spectrum Visualizer + Live Catch Readout -->
+      <section class="visualizer-panel">
+        <div class="vis-canvas-wrap">
+          <canvas id="spectrumCanvas"></canvas>
+          <div class="vis-legend">
+            <span class="leg-item leg-accomp">🟣 반주 대역 (저·중음역 코드/베이스)</span>
+            <span class="leg-item leg-melody">🔵 멜로디 대역 (고음역 주선율)</span>
+          </div>
+        </div>
+
+        <div class="live-readout">
+          <div class="readout-box">
+            <span class="ro-label">🎵 캐치된 멜로디</span>
+            <strong class="ro-val mel-color" id="live-melody-val">—</strong>
+            <span class="ro-sub" id="live-melody-ko">대기 중</span>
+          </div>
+          <div class="readout-box">
+            <span class="ro-label">🎹 캐치된 반주 코드</span>
+            <strong class="ro-val chord-color" id="live-chord-val">—</strong>
+            <span class="ro-sub" id="live-chord-sub">화음 분석</span>
+          </div>
+          <div class="readout-box">
+            <span class="ro-label">⏱️ 추정 템포 / 조성</span>
+            <strong class="ro-val meta-color" id="detected-bpm-val">— BPM</strong>
+            <span class="ro-sub" id="detected-key-val">조성 자동 판별</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detected Chord Progression Strip -->
+      <section class="chords-strip hidden" id="chords-strip">
+        <span class="strip-label">🎸 감지된 반주 코드 진행:</span>
+        <div class="chord-pills" id="chord-pills"></div>
+      </section>
+
+      <!-- Sheet Music Playback, Mixer & Export Toolbar -->
+      <section class="sheet-toolbar">
+        <div class="tb-group">
+          <button id="btn-play-sheet" class="btn btn-emerald" disabled>▶ 악보 재생</button>
+          <button id="btn-stop-sheet" class="btn btn-ghost" disabled>⏹ 정지</button>
+          <button id="btn-play-orig" class="btn btn-ghost" disabled title="분석에 사용된 원본 오디오 재생">🔊 원음 듣기</button>
+        </div>
+
+        <div class="tb-group mixer-group">
+          <button id="toggle-melody" class="pill-toggle active" title="멜로디 소리/표시 켜기·끄기">🎵 멜로디 ON</button>
+          <button id="toggle-accomp" class="pill-toggle active" title="반주 코드 소리/표시 켜기·끄기">🎹 반주 ON</button>
+          <div class="tempo-ctrl">
+            <label for="playback-speed">속도</label>
+            <input type="range" id="playback-speed" min="0.5" max="1.5" step="0.05" value="1.0">
+            <span id="playback-speed-val">1.0x</span>
+          </div>
+        </div>
+
+        <div class="tb-group">
+          <select id="label-mode-select" class="mini-select" title="음표 아래 계이름 표시 방식">
+            <option value="ko" selected>계이름: 도레미</option>
+            <option value="en">계이름: C5 D5</option>
+            <option value="none">계이름 숨김</option>
+          </select>
+          <button id="btn-theme-toggle" class="btn btn-ghost" title="백지 / 다크 악보 전환">📄 백지 악보</button>
+        </div>
+
+        <div class="tb-group export-group">
+          <button id="btn-export-midi" class="btn btn-amber" disabled title="2트랙 MIDI 파일 저장">🎹 MIDI</button>
+          <button id="btn-export-png" class="btn btn-primary" disabled title="고해상도 악보 이미지 저장">🖼️ PNG</button>
+          <button id="btn-export-xml" class="btn btn-ghost" disabled title="MuseScore용 MusicXML 저장">📄 XML</button>
+        </div>
+      </section>
+
+      <!-- Grand Staff Sheet Music Canvas Stage -->
+      <section class="sheet-stage" id="sheet-stage">
+        <div class="sheet-scroll">
+          <canvas id="sheetCanvas"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="analyzer.js"></script>
+  <script src="sheet_renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
