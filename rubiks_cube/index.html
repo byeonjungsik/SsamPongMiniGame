@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧊 쌈뽕 루빅스 큐브 솔버 (3D Rubik's Cube Solver)</title>
+  <title>🧊 쌈뽕 멀티 루빅스 큐브 솔버 (2×2 · 3×3 · 4×4 · 미러 · 피라밍크스)</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
@@ -15,15 +15,24 @@
         <a href="../index.html" class="btn-hub">🏠 게임 허브</a>
         <span class="brand-icon">🧊</span>
         <div class="brand-text">
-          <h1>쌈뽕 루빅스 큐브 솔버</h1>
-          <span class="brand-sub">3×3 3D 시뮬레이터 · 7단계 자동 해법 · 내 큐브 색칠 입력</span>
+          <h1>쌈뽕 멀티 큐브 솔버</h1>
+          <span class="brand-sub">5종 3D 큐브 시뮬레이터 · 자동 해법 · 내 큐브 색칠 입력</span>
         </div>
       </div>
 
+      <!-- Cube Type Selector Bar -->
+      <nav class="puzzle-selector" id="puzzle-selector" aria-label="큐브 종류 선택">
+        <button class="pz-btn" data-puzzle="2x2">🧊 2×2 포켓</button>
+        <button class="pz-btn active" data-puzzle="3x3">🧊 3×3 클래식</button>
+        <button class="pz-btn" data-puzzle="4x4">🧊 4×4 리벤지</button>
+        <button class="pz-btn" data-puzzle="mirror">🪞 미러 큐브</button>
+        <button class="pz-btn" data-puzzle="pyraminx">🔺 피라밍크스</button>
+      </nav>
+
       <div class="top-controls">
         <div class="mode-switch">
-          <button id="tab-play" class="tab-btn active">🧊 3D 큐브 & 자동 맞추기</button>
-          <button id="tab-paint" class="tab-btn">🎨 내 큐브 색칠 입력</button>
+          <button id="tab-play" class="tab-btn active">🧊 3D & 자동 맞추기</button>
+          <button id="tab-paint" class="tab-btn">🎨 색칠 입력</button>
         </div>
         <button id="sound-toggle-btn" class="icon-btn" title="사운드 켜기/끄기">🔊</button>
       </div>
@@ -39,7 +48,9 @@
           <!-- Top Status Pill -->
           <div class="hud-top">
             <div class="status-pill" id="cube-status-pill">✨ 완성된 상태</div>
-            <div class="move-counter-pill">회전 수: <strong id="move-count-val">0</strong></div>
+            <div class="move-counter-pill">
+              <span id="puzzle-badge-label">3×3×3 클래식 큐브</span> · 회전: <strong id="move-count-val">0</strong>
+            </div>
           </div>
 
           <!-- Active Solution Step Banner (shown when solving/stepping) -->
@@ -56,11 +67,11 @@
 
           <!-- Bottom Camera & Gesture Hint Bar -->
           <div class="hud-bottom">
-            <span class="drag-hint">🖱️ 드래그하여 360° 시점 회전 · 키보드 U/D/L/R/F/B (+Shift 반시계)</span>
+            <span class="drag-hint" id="drag-hint">🖱️ 드래그하여 360° 시점 회전 · 키보드 U/D/L/R/F/B (+Shift 반시계)</span>
             <div class="cam-presets">
               <button class="cam-btn" data-cam="front" title="기본 정면 뷰">정면</button>
               <button class="cam-btn" data-cam="back" title="뒷면 뷰">뒷면</button>
-              <button class="cam-btn" data-cam="bottom" title="아랫면(노란색) 뷰">아랫면</button>
+              <button class="cam-btn" data-cam="bottom" title="아랫면 뷰">아랫면</button>
             </div>
           </div>
         </div>
@@ -74,7 +85,7 @@
           <div class="card action-card">
             <div class="card-title">⚡ 빠른 실행</div>
             <div class="action-grid">
-              <button id="btn-scramble" class="btn btn-amber">🎲 랜덤 섞기 (20회)</button>
+              <button id="btn-scramble" class="btn btn-amber">🎲 랜덤 섞기</button>
               <button id="btn-solve" class="btn btn-primary">🧩 자동 맞추기</button>
               <button id="btn-undo" class="btn btn-ghost">↩️ 되돌리기</button>
               <button id="btn-reset" class="btn btn-ghost">🔄 초기화</button>
@@ -84,7 +95,7 @@
           <!-- Solution Step Player -->
           <div class="card solver-card" id="solver-card">
             <div class="card-title-row">
-              <span class="card-title">📖 7단계 맞춤 해법 플레이어</span>
+              <span class="card-title" id="solver-card-title">📖 단계별 자동 해법 플레이어</span>
               <span class="solution-badge" id="solution-summary">대기 중</span>
             </div>
 
@@ -97,31 +108,26 @@
 
             <div class="speed-row">
               <label for="speed-slider">애니메이션 속도:</label>
-              <input type="range" id="speed-slider" min="0.4" max="2.5" step="0.1" value="1.1">
-              <span id="speed-label">1.1x</span>
+              <input type="range" id="speed-slider" min="0.4" max="4.0" step="0.1" value="1.2">
+              <span id="speed-label">1.2x</span>
             </div>
 
             <div class="stages-list" id="stages-list">
               <div class="empty-guide">
                 <p>🎲 <strong>랜덤 섞기</strong> 후 <strong>🧩 자동 맞추기</strong>를 누르거나,</p>
-                <p>상단 <strong>🎨 내 큐브 색칠 입력</strong>에서 실제 큐브 색상을 입력해 보세요!</p>
+                <p>상단에서 <strong>2×2 · 3×3 · 4×4 · 미러 · 피라밍크스</strong>를 자유롭게 골라보세요!</p>
               </div>
             </div>
           </div>
 
-          <!-- Manual Face Turn Pad -->
+          <!-- Dynamic Manual Face Turn Pad -->
           <div class="card manual-card">
             <div class="card-title-row">
               <span class="card-title">🖐️ 수동 회전 컨트롤</span>
-              <span class="mini-hint">시계(기본) / 반시계(')</span>
+              <span class="mini-hint" id="manual-pad-hint">시계(기본) / 반시계(')</span>
             </div>
-            <div class="move-pad">
-              <div class="move-pair"><button class="mv-btn mv-u" data-move="U">U</button><button class="mv-btn mv-u" data-move="U'">U'</button></div>
-              <div class="move-pair"><button class="mv-btn mv-d" data-move="D">D</button><button class="mv-btn mv-d" data-move="D'">D'</button></div>
-              <div class="move-pair"><button class="mv-btn mv-f" data-move="F">F</button><button class="mv-btn mv-f" data-move="F'">F'</button></div>
-              <div class="move-pair"><button class="mv-btn mv-b" data-move="B">B</button><button class="mv-btn mv-b" data-move="B'">B'</button></div>
-              <div class="move-pair"><button class="mv-btn mv-r" data-move="R">R</button><button class="mv-btn mv-r" data-move="R'">R'</button></div>
-              <div class="move-pair"><button class="mv-btn mv-l" data-move="L">L</button><button class="mv-btn mv-l" data-move="L'">L'</button></div>
+            <div class="move-pad" id="move-pad">
+              <!-- Populated dynamically per puzzle type -->
             </div>
           </div>
         </div>
@@ -130,27 +136,18 @@
         <div id="panel-paint" class="panel-content hidden">
           <div class="card paint-card">
             <div class="card-title-row">
-              <span class="card-title">🎨 실제 큐브 색칠 입력</span>
-              <span class="mini-hint">중앙 색상은 고정됩니다</span>
+              <span class="card-title" id="paint-card-title">🎨 실제 큐브 색칠 입력</span>
+              <span class="mini-hint" id="paint-card-hint">전개도 클릭/드래그</span>
             </div>
-            <p class="paint-help">
+            <p class="paint-help" id="paint-help-text">
               손에 든 큐브를 <strong>윗면=흰색, 앞면=초록색</strong>이 오도록 잡고, 아래 색상을 골라 전개도 칸을 클릭하세요. 왼쪽 3D 큐브에 실시간으로 반영됩니다!
             </p>
 
-            <!-- Color Palette -->
-            <div class="palette-bar" id="palette-bar">
-              <button class="pal-btn active" data-color="W"><span class="swatch sw-W"></span>흰색 <em id="cnt-W">9</em></button>
-              <button class="pal-btn" data-color="Y"><span class="swatch sw-Y"></span>노랑 <em id="cnt-Y">9</em></button>
-              <button class="pal-btn" data-color="G"><span class="swatch sw-G"></span>초록 <em id="cnt-G">9</em></button>
-              <button class="pal-btn" data-color="B"><span class="swatch sw-B"></span>파랑 <em id="cnt-B">9</em></button>
-              <button class="pal-btn" data-color="R"><span class="swatch sw-R"></span>빨강 <em id="cnt-R">9</em></button>
-              <button class="pal-btn" data-color="O"><span class="swatch sw-O"></span>주황 <em id="cnt-O">9</em></button>
-            </div>
+            <!-- Color Palette (dynamically adapts 6 colors or 4 colors for Pyraminx) -->
+            <div class="palette-bar" id="palette-bar"></div>
 
-            <!-- 2D Unfolded Net -->
-            <div class="cube-net" id="cube-net">
-              <!-- Dynamically populated 6 faces in cross layout -->
-            </div>
+            <!-- 2D Unfolded Net (dynamically renders 2x2, 3x3, 4x4, or Pyraminx net) -->
+            <div class="cube-net" id="cube-net"></div>
 
             <!-- Validation Message Box -->
             <div class="validation-msg info" id="paint-validation-msg">
@@ -171,6 +168,7 @@
   </div>
 
   <script src="solver.js"></script>
+  <script src="puzzles.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

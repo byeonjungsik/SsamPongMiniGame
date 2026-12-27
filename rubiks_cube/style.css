@@ -113,6 +113,43 @@ body {
   gap: 10px;
 }
 
+/* Puzzle Type Selector Pills */
+.puzzle-selector {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.pz-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+
+.pz-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pz-btn.active {
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+}
+
 .mode-switch {
   display: flex;
   background: rgba(255, 255, 255, 0.05);
@@ -716,6 +753,61 @@ body {
   background: #111827;
   position: relative;
 }
+
+.net-face.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.net-face.grid-3 { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.net-face.grid-4 { grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; }
+
+/* Pyraminx Paint Net */
+.cube-net.pyraminx-net {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  padding: 12px;
+}
+
+.pyra-face-box {
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pyra-face-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-dim);
+}
+
+.pyra-face-svg {
+  width: 124px;
+  height: 108px;
+  overflow: visible;
+}
+
+.pyra-tri {
+  stroke: #0b1120;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: filter 0.12s;
+}
+
+.pyra-tri:hover {
+  filter: brightness(1.18);
+  stroke: #fff;
+}
+
+.mv-w { border-bottom-color: #a855f7; }
+.mv-pyra-u { border-bottom-color: #38bdf8; }
+.mv-pyra-l { border-bottom-color: var(--col-R); }
+.mv-pyra-r { border-bottom-color: var(--col-B); }
+.mv-pyra-b { border-bottom-color: var(--col-Y); }
 
 .net-face[data-face="U"] { grid-column: 2; grid-row: 1; }
 .net-face[data-face="L"] { grid-column: 1; grid-row: 2; }
