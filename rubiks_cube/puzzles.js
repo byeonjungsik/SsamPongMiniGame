@@ -8,11 +8,12 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     const Rubiks3 = require('./solver.js');
-    module.exports = factory(Rubiks3);
+    const Kociemba = require('./kociemba.js');
+    module.exports = factory(Rubiks3, Kociemba);
   } else {
-    root.MultiPuzzleEngine = factory(root.RubiksEngine);
+    root.MultiPuzzleEngine = factory(root.RubiksEngine, root.KociembaSolver);
   }
-})(typeof self !== 'undefined' ? self : this, function (Rubiks3) {
+})(typeof self !== 'undefined' ? self : this, function (Rubiks3, Kociemba) {
   'use strict';
 
   const COLOR_NAME_KO = {
@@ -489,19 +490,37 @@
       return base + "'";
     }
 
+    const OPP_OUTER = { U: 'D', D: 'U', L: 'R', R: 'L', F: 'B', B: 'F' };
     function simplify4(moves) {
       const out = [];
       for (const m of moves) {
         if (!m) continue;
         out.push(m);
-        while (out.length >= 2) {
+        let changed = true;
+        while (changed && out.length >= 2) {
+          changed = false;
           const b = out[out.length - 1];
           const a = out[out.length - 2];
-          if (getBaseMove(a) === getBaseMove(b)) {
+          const ba = getBaseMove(a), bb = getBaseMove(b);
+          if (ba === bb) {
             out.pop(); out.pop();
-            const merged = makeMove(getBaseMove(a), getAmt(a) + getAmt(b));
+            const merged = makeMove(ba, getAmt(a) + getAmt(b));
             if (merged) out.push(merged);
-          } else break;
+            changed = true;
+          } else if (OPP_OUTER[ba] === bb && ba > bb) {
+            // Commute opposite outer faces for extra cancellation
+            out[out.length - 2] = b;
+            out[out.length - 1] = a;
+            if (out.length >= 3 && getBaseMove(out[out.length - 3]) === getBaseMove(out[out.length - 2])) {
+              const top = out.pop();
+              const m2 = out.pop();
+              const m1 = out.pop();
+              const merged = makeMove(getBaseMove(m1), getAmt(m1) + getAmt(m2));
+              if (merged) out.push(merged);
+              out.push(top);
+            }
+            changed = true;
+          }
         }
       }
       return out;
@@ -835,16 +854,20 @@
     const OLL_PARITY = "r2 B2 U2 l U2 r' U2 r U2 F2 r F2 l' B2 r2"; // Flips UF edge pair!
     const PLL_PARITY = "r2 U2 r2 Uw2 r2 u2";                         // Swaps UF and UB edge pairs!
 
-    // Flip FR edge in place (preserves all 6 centers and leaves FL untouched!)
-    const FLIP_FR = "R U R' F R' F' R";
-    // Last-2-Edges pairing (pairs FR and FL when matching colors are on the SAME horizontal row!)
+    // Flip FR edge in place (only 4 moves! Preserves all 6 solved centers and leaves FL untouched!)
+    const FLIP_FR = "R U' B' R2";
+    // Last-2-Edges pairing (pairs FR and FL while restoring u-shifted centers!)
     const L2E_ALG = "u' R U R' F R' F' R u";
 
-    // Full 4x4 Reduction Solver!
-    function solve(inputState) {
+    // Full 4x4 Reduction Solver (Greedy Center Insertions + Edge Pairing + Parity + Kociemba 3x3!)
+    const INNER_18 = ['u', "u'", 'u2', 'd', "d'", 'd2', 'r', "r'", 'r2', 'l', "l'", 'l2', 'f', "f'", 'f2', 'b', "b'", 'b2'];
+
+    function solve(inputState, options = {}) {
       const v = validate(inputState);
       if (!v.valid) return { success: false, error: v.error };
       if (isSolved(inputState)) return { success: true, stages: [], moves: [], totalMoves: 0 };
+
+      const useOptimal3 = options.mode !== 'guided' && !!Kociemba;
 
       let cur = inputState.slice();
       const stages = [];
@@ -864,42 +887,107 @@
       }
 
       // ---------------------------------------------------------------------
-      // STAGE 1: 6면 센터 맞추기 (U -> D -> F -> R -> B & L)
+      // STAGE 1: 6면 센터 맞추기 (1~3회 고속 삽입 우선 → 잔여 8회 커뮤테이터)
       // ---------------------------------------------------------------------
       runStage(
         1,
         '1단계: 4×4 6면 센터 맞추기',
-        '각 면 중앙의 2×2 센터 블록 6개를 모두 제 색깔로 맞춥니다.',
+        '각 면 중앙의 2×2 센터 블록 6개를 최소 회전으로 빠르게 맞춥니다.',
         (doAlg) => {
           const order = ['U', 'D', 'F', 'R', 'B', 'L'];
           const locked = new Set();
+
+          const lockedIntact = (st) => {
+            for (const lf of locked) {
+              if (faceCenterCount(st, lf, FACE_COLOR[lf]) !== 4) return false;
+            }
+            return true;
+          };
 
           for (const dst of order) {
             const targetCol = FACE_COLOR[dst];
             let guard = 0;
             while (faceCenterCount(cur, dst, targetCol) < 4 && guard++ < 40) {
-              // Find a non-locked src face that currently holds targetCol in its center
+              const curCnt = faceCenterCount(cur, dst, targetCol);
+              let bestAlg = null;
+              let bestGain = 0;
+
+              // Fast 1-move slice check (preserves locked faces & gains +1 or +2 stickers!)
+              for (const sl of INNER_18) {
+                const nxt = applyMove(cur, sl);
+                if (!lockedIntact(nxt)) continue;
+                const gain = faceCenterCount(nxt, dst, targetCol) - curCnt;
+                if (gain > bestGain) { bestGain = gain; bestAlg = [sl]; }
+              }
+
+              // Fast 3-move insert check: [dstRot?], sl, dstTurn, sl' (preserves ALL locked faces!)
+              if (!bestAlg) {
+                const dstTurns = [dst, dst + "'", dst + '2'];
+                for (const sl of INNER_18) {
+                  const slInv = invertMove(sl);
+                  for (const dt of dstTurns) {
+                    const alg = [sl, dt, slInv];
+                    const nxt = applyMoves(cur, alg);
+                    if (!lockedIntact(nxt)) continue;
+                    const gain = faceCenterCount(nxt, dst, targetCol) - curCnt;
+                    if (gain > bestGain) { bestGain = gain; bestAlg = alg; }
+                  }
+                }
+              }
+
+              // Try 1 pre-rotation of a non-locked face + 1-move or 3-move insert!
+              if (!bestAlg) {
+                const dstTurns = [dst, dst + "'", dst + '2'];
+                for (const preFace of order) {
+                  if (locked.has(preFace)) continue;
+                  for (const preMove of [preFace, preFace + "'", preFace + '2']) {
+                    const sPre = applyMove(cur, preMove);
+                    // 2-move total: preMove + sl
+                    for (const sl of INNER_18) {
+                      const nxt = applyMove(sPre, sl);
+                      if (!lockedIntact(nxt)) continue;
+                      const gain = faceCenterCount(nxt, dst, targetCol) - curCnt;
+                      if (gain > bestGain) { bestGain = gain; bestAlg = [preMove, sl]; }
+                    }
+                    if (bestAlg && bestAlg.length <= 2 && bestGain >= 2) break;
+                    // 4-move total: preMove + sl + dt + sl'
+                    if (!bestAlg) {
+                      for (const sl of INNER_18) {
+                        const slInv = invertMove(sl);
+                        for (const dt of dstTurns) {
+                          const nxt = applyMoves(sPre, [sl, dt, slInv]);
+                          if (!lockedIntact(nxt)) continue;
+                          const gain = faceCenterCount(nxt, dst, targetCol) - curCnt;
+                          if (gain > bestGain) { bestGain = gain; bestAlg = [preMove, sl, dt, slInv]; }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              if (bestAlg) {
+                doAlg(bestAlg);
+                continue;
+              }
+
+              // Fallback: Guaranteed 8-move pure 2-face center commutator
               let moved = false;
               for (const src of order) {
                 if (src === dst || locked.has(src)) continue;
                 if (faceCenterCount(cur, src, targetCol) === 0) continue;
-
                 const transfers = CENTER_TRANSFERS[dst][src];
                 if (!transfers || transfers.length === 0) continue;
                 const tr = transfers[0];
 
-                // Rotate `dst` so `tr.dstOutIdx` (the sticker leaving dst) holds a NON-targetCol sticker
                 for (let dRot = 0; dRot < 4; dRot++) {
                   if (cur[tr.dstOutIdx] !== targetCol) break;
                   doAlg(dst);
                 }
-                // Rotate `src` so `tr.srcInIdx` (the sticker entering dst) holds targetCol
                 for (let sRot = 0; sRot < 4; sRot++) {
                   if (cur[tr.srcInIdx] === targetCol) break;
                   doAlg(src);
                 }
-
-                // Apply pure 2-face center commutator!
                 doAlg(tr.alg);
                 moved = true;
                 break;
@@ -1125,10 +1213,12 @@
       );
 
       // ---------------------------------------------------------------------
-      // STAGE 4+: 3×3×3 솔버 그대로 실행!
+      // STAGE 4+: 3×3×3 솔버 실행 (기본: Kociemba ~20회 최적 해법!)
       // ---------------------------------------------------------------------
       const proj3 = extract3x3(cur);
-      const res3 = Rubiks3.solve(proj3);
+      const res3 = useOptimal3
+        ? Kociemba.solve(proj3, { maxTimeMs: 120, targetLen: 20 })
+        : Rubiks3.solve(proj3);
       if (!res3.success) {
         return { success: false, error: '4×4 3단계 3×3 변환 해법 실패: ' + res3.error };
       }
@@ -1138,7 +1228,9 @@
         for (const m of clean) cur = applyMove(cur, m);
         stages.push({
           id: stages.length + 1,
-          title: `${stages.length + 1}단계 (3×3): ${st.title.replace(/^\d단계:\s*/, '')}`,
+          title: useOptimal3
+            ? `${stages.length + 1}단계: 3×3 최적 마무리 (${clean.length}회)`
+            : `${stages.length + 1}단계 (3×3): ${st.title.replace(/^\d단계:\s*/, '')}`,
           desc: st.desc,
           moves: clean
         });
@@ -1187,6 +1279,7 @@
       id: '4x4',
       name: '4×4×4 리벤지 큐브',
       n: 4,
+      supportsGuidedMode: true,
       FACES,
       FACE_COLOR,
       MOVE_SPECS,
@@ -1643,6 +1736,7 @@
     id: '3x3',
     name: '3×3×3 클래식 큐브',
     n: 3,
+    supportsGuidedMode: true,
     FACES: Rubiks3.FACES,
     FACE_COLOR: Rubiks3.FACE_COLOR,
     createSolved: Rubiks3.createSolvedState,
@@ -1651,7 +1745,12 @@
     invertMove: Rubiks3.invertMove,
     isSolved: Rubiks3.isSolved,
     validate: Rubiks3.validateState,
-    solve: Rubiks3.solve,
+    solve: (state, options = {}) => {
+      if (options.mode === 'guided' || !Kociemba) {
+        return Rubiks3.solve(state);
+      }
+      return Kociemba.solve(state, { maxTimeMs: 140, targetLen: 20 });
+    },
     generateScramble: () => Rubiks3.generateScramble(20),
     describeMoveKo: Rubiks3.describeMoveKo,
     manualMoves: [

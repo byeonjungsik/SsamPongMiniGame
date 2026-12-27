@@ -852,6 +852,7 @@
 
       this.solution = null;
       this.solutionStep = 0;
+      this.solverMode = 'optimal'; // 'optimal' (minimum moves) | 'guided'
       this.isAutoPlaying = false;
       this.autoPlayTimer = null;
 
@@ -885,6 +886,7 @@
 
       this.elMovePad = document.getElementById('move-pad');
       this.elManualHint = document.getElementById('manual-pad-hint');
+      this.elSolverModeBar = document.getElementById('solver-mode-bar');
       this.elSolutionSummary = document.getElementById('solution-summary');
       this.elStagesList = document.getElementById('stages-list');
       this.btnStepStart = document.getElementById('btn-step-start');
@@ -933,6 +935,17 @@
       document.getElementById('btn-solve').addEventListener('click', () => this.computeAndLoadSolution(true));
       document.getElementById('btn-undo').addEventListener('click', () => this.undoMove());
       document.getElementById('btn-reset').addEventListener('click', () => this.resetCube());
+
+      // Solver Mode Toggle (Minimum Moves Optimal vs Guided)
+      document.querySelectorAll('.smode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.solverMode = btn.dataset.smode;
+          document.querySelectorAll('.smode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          if (this.solution && !this.puzzle.isSolved(this.state)) {
+            this.computeAndLoadSolution(false);
+          }
+        });
+      });
 
       // Keyboard Shortcuts
       window.addEventListener('keydown', (e) => {
@@ -1035,13 +1048,16 @@
         this.elManualHint.innerText = "시계(기본) / 반시계(')";
       }
 
-      // Auto-tune comfortable default playback speed for 4x4 (many moves) vs 2x2/Pyra (short moves)
+      // Show Optimal vs Guided toggle only for puzzles that have a Guided mode (3x3, Mirror, 4x4)
+      if (this.elSolverModeBar) {
+        this.elSolverModeBar.classList.toggle('hidden', !this.puzzle.supportsGuidedMode);
+      }
+
+      // Auto-tune comfortable default playback speed
       if (id === '4x4') {
-        this.speed = 2.6;
-      } else if (id === '2x2' || id === 'pyraminx') {
-        this.speed = 1.0;
+        this.speed = 2.4;
       } else {
-        this.speed = 1.4;
+        this.speed = 1.1;
       }
       this.elSpeedSlider.value = this.speed;
       this.elSpeedLabel.innerText = `${this.speed.toFixed(1)}x`;
@@ -1265,43 +1281,48 @@
         return;
       }
 
-      const res = this.puzzle.solve(this.state);
-      if (!res.success) {
-        alert('❌ 해법 계산 오류: ' + res.error);
-        return;
-      }
+      this.elSolutionSummary.innerText = '⚡ 최소 수 계산 중...';
 
-      const flatSteps = [];
-      for (const st of res.stages) {
-        for (const m of st.moves) {
-          flatSteps.push({
-            move: m,
-            stageId: st.id,
-            stageTitle: st.title,
-            descKo: this.puzzle.describeMoveKo(m)
-          });
+      setTimeout(() => {
+        const res = this.puzzle.solve(this.state, { mode: this.solverMode });
+        if (!res.success) {
+          this.elSolutionSummary.innerText = '오류';
+          alert('❌ 해법 계산 오류: ' + res.error);
+          return;
         }
-      }
 
-      this.solution = {
-        startState: this.state.slice(),
-        startMirrorBlocks: this.puzzleId === 'mirror'
-          ? this.renderer.mirrorBlocks.map(b => ({
-              gx: b.gx, gy: b.gy, gz: b.gz,
-              verts: b.verts.map(v => v.slice()),
-              center: b.center.slice(),
-              ext: b.ext.slice()
-            }))
-          : null,
-        stages: res.stages,
-        steps: flatSteps,
-        totalMoves: flatSteps.length
-      };
-      this.solutionStep = 0;
+        const flatSteps = [];
+        for (const st of res.stages) {
+          for (const m of st.moves) {
+            flatSteps.push({
+              move: m,
+              stageId: st.id,
+              stageTitle: st.title,
+              descKo: this.puzzle.describeMoveKo(m)
+            });
+          }
+        }
 
-      this.renderSolutionStages();
-      this.updateSolutionPlayerUI();
-      if (autoStart) this.startAutoPlay();
+        this.solution = {
+          startState: this.state.slice(),
+          startMirrorBlocks: this.puzzleId === 'mirror'
+            ? this.renderer.mirrorBlocks.map(b => ({
+                gx: b.gx, gy: b.gy, gz: b.gz,
+                verts: b.verts.map(v => v.slice()),
+                center: b.center.slice(),
+                ext: b.ext.slice()
+              }))
+            : null,
+          stages: res.stages,
+          steps: flatSteps,
+          totalMoves: flatSteps.length
+        };
+        this.solutionStep = 0;
+
+        this.renderSolutionStages();
+        this.updateSolutionPlayerUI();
+        if (autoStart) this.startAutoPlay();
+      }, 15);
     }
 
     clearSolutionUI() {
@@ -1751,5 +1772,11 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     window.rubiksApp = new MultiRubiksApp();
+    // Pre-warm Kociemba pruning tables silently in background so 1st optimal solve is instant!
+    if (window.KociembaSolver && typeof window.KociembaSolver.initTables === 'function') {
+      setTimeout(() => {
+        try { window.KociembaSolver.initTables(); } catch (_) {}
+      }, 500);
+    }
   });
 })();

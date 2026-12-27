@@ -95,8 +95,13 @@
           <!-- Solution Step Player -->
           <div class="card solver-card" id="solver-card">
             <div class="card-title-row">
-              <span class="card-title" id="solver-card-title">📖 단계별 자동 해법 플레이어</span>
+              <span class="card-title" id="solver-card-title">⚡ 최소 회전 해법 플레이어</span>
               <span class="solution-badge" id="solution-summary">대기 중</span>
+            </div>
+
+            <div class="solver-mode-bar" id="solver-mode-bar">
+              <button class="smode-btn active" data-smode="optimal" title="God's Number에 근접한 최소 회전 수 계산 (3×3 약 20회)">⚡ 최소 회전 (최적)</button>
+              <button class="smode-btn" data-smode="guided" title="사람이 따라 하기 쉬운 7단계 공식">📖 단계별 학습용</button>
             </div>
 
             <div class="player-controls">
@@ -168,6 +173,7 @@
   </div>
 
   <script src="solver.js"></script>
+  <script src="kociemba.js"></script>
   <script src="puzzles.js"></script>
   <script src="app.js"></script>
 </body>
