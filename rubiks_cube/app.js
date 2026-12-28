@@ -505,7 +505,9 @@
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, this.width, this.height);
 
-      if (this.puzzleId === 'pyraminx') {
+      if (this.puzzleId === 'megaminx') {
+        this.renderMegaminx(ctx, cx, cy, baseScale);
+      } else if (this.puzzleId === 'pyraminx') {
         this.renderPyraminx(ctx, cx, cy, baseScale);
       } else if (this.puzzleId === 'mirror') {
         this.renderMirrorCube(ctx, cx, cy, baseScale);
@@ -813,6 +815,104 @@
       }
     }
 
+    // -----------------------------------------------------------------------
+    // RENDERER D: 3D Regular Dodecahedron Megaminx (12 Faces × 11 Stickers = 132)
+    // -----------------------------------------------------------------------
+    renderMegaminx(ctx, cx, cy, baseScale) {
+      const Mega = PUZZLES['megaminx'];
+      const G = Mega.GEOMETRY;
+      const camDist = 6.2;
+      const scale = baseScale * 1.48;
+      const project = (pt) => {
+        const z = camDist - pt[2];
+        const f = scale / z;
+        return [cx + pt[0] * f, cy - pt[1] * f, pt[2]];
+      };
+      const lightDir = vecNorm([0.35, 0.55, 0.76]);
+
+      const rotSet = this.anim ? G.ROT_LAYER_STICKERS[this.anim.faceIdx] : null;
+      const axisVec = this.anim ? this.anim.axisVec : null;
+
+      // Build sortable render list of all 132 stickers
+      const items = G.stickers.map(st => {
+        const isRot = rotSet ? rotSet.has(st.idx) : false;
+        let c = st.center;
+        if (isRot) c = rotateVecArbitraryAxis(c, axisVec, this.anim.currentRad);
+        const vc = rotateVecByQuat(c, this.camQuat);
+
+        let partOrder = 0;
+        if (this.anim) {
+          const va = rotateVecByQuat(axisVec, this.camQuat);
+          partOrder = (isRot ? 1 : -1) * (va[2] >= 0 ? 1 : -1);
+        }
+        return { st, isRot, viewZ: vc[2], partOrder };
+      });
+
+      items.sort((a, b) => {
+        if (this.anim && a.partOrder !== b.partOrder) return a.partOrder - b.partOrder;
+        return a.viewZ - b.viewZ;
+      });
+
+      for (const { st, isRot } of items) {
+        let n = st.normal;
+        let c = st.center;
+        if (isRot) {
+          n = rotateVecArbitraryAxis(n, axisVec, this.anim.currentRad);
+          c = rotateVecArbitraryAxis(c, axisVec, this.anim.currentRad);
+        }
+        const vn = rotateVecByQuat(n, this.camQuat);
+        const vc = rotateVecByQuat(c, this.camQuat);
+        if (vn[0] * (-vc[0]) + vn[1] * (-vc[1]) + vn[2] * (camDist - vc[2]) <= 0) continue;
+
+        const basePts = st.basePoly.map(p => {
+          const wp = isRot ? rotateVecArbitraryAxis(p, axisVec, this.anim.currentRad) : p;
+          return project(rotateVecByQuat(wp, this.camQuat));
+        });
+        const stickPts = st.stickerPoly.map(p => {
+          const wp = isRot ? rotateVecArbitraryAxis(p, axisVec, this.anim.currentRad) : p;
+          return project(rotateVecByQuat(wp, this.camQuat));
+        });
+
+        // Black plastic base polygon
+        ctx.beginPath();
+        ctx.moveTo(basePts[0][0], basePts[0][1]);
+        for (let i = 1; i < basePts.length; i++) ctx.lineTo(basePts[i][0], basePts[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = isRot ? '#182235' : '#0b101b';
+        ctx.fill();
+        ctx.strokeStyle = isRot ? 'rgba(56, 189, 248, 0.48)' : 'rgba(0, 0, 0, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Colored sticker polygon
+        const diffuse = Math.max(0, vn[0] * lightDir[0] + vn[1] * lightDir[1] + vn[2] * lightDir[2]);
+        const lightFactor = 0.68 + diffuse * 0.38;
+        const colCode = this.state[st.idx];
+        const hex = Mega.COLOR_HEX[colCode] || '#999999';
+
+        ctx.beginPath();
+        ctx.moveTo(stickPts[0][0], stickPts[0][1]);
+        for (let i = 1; i < stickPts.length; i++) ctx.lineTo(stickPts[i][0], stickPts[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = shadeHex(hex, lightFactor);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+
+        // Subtle face label on each of the 12 center pentagons
+        if (st.type === 'center') {
+          const mid = project(vc);
+          const isLight = colCode === 'W' || colCode === 'Y' || colCode === 'BE' || colCode === 'LG' || colCode === 'GR';
+          ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.35)' : 'rgba(255, 255, 255, 0.38)';
+          ctx.font = 'bold 10px Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(Mega.FACE_NAMES[st.face], mid[0], mid[1]);
+        }
+      }
+    }
+
     drawRoundedQuad(ctx, pts, ratio) {
       ctx.beginPath();
       for (let i = 0; i < 4; i++) {
@@ -1037,7 +1137,10 @@
 
       // Update badges & hints
       this.elPuzzleBadge.innerText = this.puzzle.name;
-      if (id === 'pyraminx') {
+      if (id === 'megaminx') {
+        this.elDragHint.innerText = '🖱️ 드래그하여 360° 정십이면체 회전 · 키보드 U/F/R/L/B/D (+Shift 반시계 72°)';
+        this.elManualHint.innerText = '12면 오각형 ±72° 회전';
+      } else if (id === 'pyraminx') {
         this.elDragHint.innerText = '🖱️ 드래그하여 360° 회전 · 대문자 U/L/R/B(큰 층), 소문자 u/l/r/b(꼭짓점 팁)';
         this.elManualHint.innerText = '큰 층(U/L/R/B) · 팁(u/l/r/b) 120°';
       } else if (id === '4x4') {
@@ -1054,7 +1157,9 @@
       }
 
       // Auto-tune comfortable default playback speed
-      if (id === '4x4') {
+      if (id === 'megaminx') {
+        this.speed = 4.2;
+      } else if (id === '4x4') {
         this.speed = 2.4;
       } else {
         this.speed = 1.1;
@@ -1129,6 +1234,26 @@
     // ANIMATED MOVE EXECUTION (Works for 2x2, 3x3, 4x4, Mirror, & Pyraminx!)
     // =========================================================================
     getAnimSpec(move) {
+      if (this.puzzleId === 'megaminx') {
+        const Mega = PUZZLES['megaminx'];
+        const base = move.replace(/2?'?$/, '');
+        const faceIdx = Mega.FACE_INDEX[base];
+        const axisVec = Mega.GEOMETRY.normals[faceIdx];
+        // CW looking from +normal toward origin is -72° (-2pi/5)
+        let steps = 1;
+        if (move.endsWith("2'")) steps = -2;
+        else if (move.endsWith('2')) steps = 2;
+        else if (move.endsWith("'")) steps = -1;
+        return {
+          isMega: true,
+          faceIdx,
+          axisVec,
+          targetRad: -steps * (2 * Math.PI / 5),
+          currentRad: 0,
+          isDouble: Math.abs(steps) === 2
+        };
+      }
+
       if (this.puzzleId === 'pyraminx') {
         const base = move[0];
         const isTip = base === base.toLowerCase();
@@ -1236,7 +1361,7 @@
       this.history = [];
       this.moveCount = 0;
 
-      const dur = this.puzzleId === '4x4' ? 45 : 65;
+      const dur = this.puzzleId === 'megaminx' ? 40 : this.puzzleId === '4x4' ? 45 : 65;
       for (const m of scramble) {
         this.enqueueMove(m, { durationMs: dur, recordHistory: true, silent: false });
       }
@@ -1544,20 +1669,28 @@
     }
 
     // =========================================================================
-    // MULTI-PUZZLE PAINT INPUT MODE (2×2, 3×3, 4×4, & Pyraminx!)
+    // MULTI-PUZZLE PAINT INPUT MODE (2×2, 3×3, 4×4, Pyraminx, & Megaminx!)
     // =========================================================================
     buildPaintUI() {
       const isPyra = this.puzzleId === 'pyraminx';
-      const colors = isPyra
+      const isMega = this.puzzleId === 'megaminx';
+      const colors = isMega
         ? [
-            { code: 'G', name: '초록' }, { code: 'B', name: '파랑' },
-            { code: 'R', name: '빨강' }, { code: 'Y', name: '노랑' }
+            { code: 'W', name: '흰' }, { code: 'G', name: '초록' }, { code: 'R', name: '빨강' },
+            { code: 'B', name: '파랑' }, { code: 'Y', name: '노랑' }, { code: 'P', name: '보라' },
+            { code: 'LG', name: '연두' }, { code: 'O', name: '주황' }, { code: 'LB', name: '하늘' },
+            { code: 'BE', name: '베이지' }, { code: 'PK', name: '분홍' }, { code: 'GR', name: '회색' }
           ]
-        : [
-            { code: 'W', name: '흰색' }, { code: 'Y', name: '노랑' },
-            { code: 'G', name: '초록' }, { code: 'B', name: '파랑' },
-            { code: 'R', name: '빨강' }, { code: 'O', name: '주황' }
-          ];
+        : isPyra
+          ? [
+              { code: 'G', name: '초록' }, { code: 'B', name: '파랑' },
+              { code: 'R', name: '빨강' }, { code: 'Y', name: '노랑' }
+            ]
+          : [
+              { code: 'W', name: '흰색' }, { code: 'Y', name: '노랑' },
+              { code: 'G', name: '초록' }, { code: 'B', name: '파랑' },
+              { code: 'R', name: '빨강' }, { code: 'O', name: '주황' }
+            ];
 
       if (!colors.some(c => c.code === this.selectedColor)) {
         this.selectedColor = colors[0].code;
@@ -1565,7 +1698,7 @@
 
       // Build Palette
       this.elPaletteBar.innerHTML = '';
-      this.elPaletteBar.style.gridTemplateColumns = isPyra ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)';
+      this.elPaletteBar.style.gridTemplateColumns = isMega ? 'repeat(4, 1fr)' : isPyra ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)';
       for (const c of colors) {
         const btn = document.createElement('button');
         btn.className = 'pal-btn' + (c.code === this.selectedColor ? ' active' : '');
@@ -1581,9 +1714,12 @@
 
       // Build Net
       this.elCubeNet.innerHTML = '';
-      this.elCubeNet.className = isPyra ? 'cube-net pyraminx-net' : 'cube-net';
+      this.elCubeNet.className = isMega ? 'cube-net megaminx-net' : isPyra ? 'cube-net pyraminx-net' : 'cube-net';
 
-      if (isPyra) {
+      if (isMega) {
+        this.elPaintHelp.innerHTML = '메가밍크스 12면 오각형 전개도입니다. 중앙 색상은 고정되며 각 색상은 정확히 <strong>11개</strong>씩 있어야 합니다!';
+        this.buildMegaminxPaintNet();
+      } else if (isPyra) {
         this.elPaintHelp.innerHTML = '피라밍크스의 4개 삼각형 면(<strong>앞·오른·왼·아래</strong>)을 클릭해 실제 색상을 칠하세요. 각 색상은 정확히 9개씩이어야 합니다!';
         this.buildPyraminxPaintNet();
       } else {
@@ -1702,6 +1838,64 @@
       }
     }
 
+    buildMegaminxPaintNet() {
+      const Mega = PUZZLES['megaminx'];
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const cx = 50, cy = 50, R = 44, rIn = R * 0.44;
+      // 5 outer vertices CW starting from top (-90°)
+      const V = [], inner = [], eA = [], eB = [];
+      for (let k = 0; k < 5; k++) {
+        const ang = -Math.PI * 0.5 + (k * 2 * Math.PI) / 5;
+        V.push([cx + R * Math.cos(ang), cy + R * Math.sin(ang)]);
+        inner.push([cx + rIn * Math.cos(ang), cy + rIn * Math.sin(ang)]);
+      }
+      for (let k = 0; k < 5; k++) {
+        const a = V[k], b = V[(k + 1) % 5];
+        eA.push([a[0] + (b[0] - a[0]) * 0.31, a[1] + (b[1] - a[1]) * 0.31]);
+        eB.push([a[0] + (b[0] - a[0]) * 0.69, a[1] + (b[1] - a[1]) * 0.69]);
+      }
+      const ptsStr = (arr) => arr.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+      const localPolys = [inner]; // 0: center
+      for (let k = 0; k < 5; k++) localPolys.push([V[k], eA[k], inner[k], eB[(k + 4) % 5]]); // 1..5 corners
+      for (let k = 0; k < 5; k++) localPolys.push([eA[k], eB[k], inner[(k + 1) % 5], inner[k]]); // 6..10 edges
+
+      for (let f = 0; f < 12; f++) {
+        const box = document.createElement('div');
+        box.className = 'mega-face-box';
+        const lbl = document.createElement('div');
+        lbl.className = 'pyra-face-label';
+        lbl.innerText = `${Mega.FACE_NAMES[f]} (${Mega.FACE_KO[Mega.FACE_NAMES[f]].match(/\(([^)]+)\)/)?.[1] || ''})`;
+        box.appendChild(lbl);
+
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('class', 'mega-face-svg');
+
+        localPolys.forEach((pts, localIdx) => {
+          const idx = f * 11 + localIdx;
+          const poly = document.createElementNS(SVG_NS, 'polygon');
+          poly.setAttribute('points', ptsStr(pts));
+          poly.setAttribute('class', 'mega-poly' + (localIdx === 0 ? ' center-fixed' : ''));
+          poly.dataset.idx = idx;
+          if (localIdx !== 0) {
+            poly.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              this.isMousePainting = true;
+              this.paintSticker(idx);
+            });
+            poly.addEventListener('pointerenter', () => {
+              if (this.isMousePainting) this.paintSticker(idx);
+            });
+          }
+          svg.appendChild(poly);
+        });
+
+        box.appendChild(svg);
+        this.elCubeNet.appendChild(box);
+      }
+    }
+
     paintSticker(idx) {
       if (this.paintState[idx] === this.selectedColor) return;
       this.paintState[idx] = this.selectedColor;
@@ -1712,10 +1906,21 @@
 
     refreshPaintNet() {
       const isPyra = this.puzzleId === 'pyraminx';
-      const targetPerColor = isPyra ? 9 : this.puzzle.n * this.puzzle.n;
-      const counts = isPyra ? { G: 0, B: 0, R: 0, Y: 0 } : { W: 0, Y: 0, G: 0, B: 0, R: 0, O: 0 };
+      const isMega = this.puzzleId === 'megaminx';
+      const Mega = PUZZLES['megaminx'];
+      const targetPerColor = isMega ? 11 : isPyra ? 9 : this.puzzle.n * this.puzzle.n;
+      const counts = isMega
+        ? Object.fromEntries(Mega.FACE_COLORS.map(c => [c, 0]))
+        : isPyra ? { G: 0, B: 0, R: 0, Y: 0 } : { W: 0, Y: 0, G: 0, B: 0, R: 0, O: 0 };
 
-      if (isPyra) {
+      if (isMega) {
+        this.elCubeNet.querySelectorAll('.mega-poly').forEach(poly => {
+          const idx = parseInt(poly.dataset.idx, 10);
+          const col = this.paintState[idx];
+          if (counts.hasOwnProperty(col)) counts[col]++;
+          poly.setAttribute('fill', Mega.COLOR_HEX[col] || '#999');
+        });
+      } else if (isPyra) {
         this.elCubeNet.querySelectorAll('.pyra-tri').forEach(poly => {
           const idx = parseInt(poly.dataset.idx, 10);
           const col = this.paintState[idx];

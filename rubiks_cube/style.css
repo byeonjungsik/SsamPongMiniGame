@@ -759,6 +759,12 @@ body {
 .sw-B { background: var(--col-B); }
 .sw-R { background: var(--col-R); }
 .sw-O { background: var(--col-O); }
+.sw-P  { background: #9333ea; }
+.sw-LG { background: #4ade80; }
+.sw-LB { background: #38bdf8; }
+.sw-BE { background: #fde68a; }
+.sw-PK { background: #f472b6; }
+.sw-GR { background: #94a3b8; }
 
 /* 2D Unfolded Cube Net (4 cols x 3 rows of 3x3 face grids) */
 .cube-net {
@@ -837,6 +843,49 @@ body {
 .mv-pyra-l { border-bottom-color: var(--col-R); }
 .mv-pyra-r { border-bottom-color: var(--col-B); }
 .mv-pyra-b { border-bottom-color: var(--col-Y); }
+
+/* Megaminx 12-Pentagon Paint Net */
+.cube-net.megaminx-net {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.mega-face-box {
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.mega-face-svg {
+  width: 92px;
+  height: 92px;
+  overflow: visible;
+}
+
+.mega-poly {
+  stroke: #0b1120;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+.mega-poly:hover:not(.center-fixed) {
+  filter: brightness(1.18);
+  stroke: #fff;
+}
+
+.mega-poly.center-fixed {
+  cursor: not-allowed;
+}
 
 .net-face[data-face="U"] { grid-column: 2; grid-row: 1; }
 .net-face[data-face="L"] { grid-column: 1; grid-row: 2; }

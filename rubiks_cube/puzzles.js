@@ -9,11 +9,12 @@
   if (typeof module === 'object' && module.exports) {
     const Rubiks3 = require('./solver.js');
     const Kociemba = require('./kociemba.js');
-    module.exports = factory(Rubiks3, Kociemba);
+    const Megaminx = require('./megaminx.js');
+    module.exports = factory(Rubiks3, Kociemba, Megaminx);
   } else {
-    root.MultiPuzzleEngine = factory(root.RubiksEngine, root.KociembaSolver);
+    root.MultiPuzzleEngine = factory(root.RubiksEngine, root.KociembaSolver, root.MegaminxEngine);
   }
-})(typeof self !== 'undefined' ? self : this, function (Rubiks3, Kociemba) {
+})(typeof self !== 'undefined' ? self : this, function (Rubiks3, Kociemba, Megaminx) {
   'use strict';
 
   const COLOR_NAME_KO = {
@@ -1770,6 +1771,7 @@
     '3x3': Cube3x3Adapter,
     '4x4': Cube4x4,
     'mirror': Mirror3x3Adapter,
-    'pyraminx': Pyraminx
+    'pyraminx': Pyraminx,
+    'megaminx': Megaminx
   };
 });

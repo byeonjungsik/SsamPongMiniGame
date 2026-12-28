@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧊 쌈뽕 멀티 루빅스 큐브 솔버 (2×2 · 3×3 · 4×4 · 미러 · 피라밍크스)</title>
+  <title>🧊 쌈뽕 멀티 루빅스 큐브 솔버 (2×2 · 3×3 · 4×4 · 미러 · 피라밍크스 · 메가밍크스)</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
@@ -16,7 +16,7 @@
         <span class="brand-icon">🧊</span>
         <div class="brand-text">
           <h1>쌈뽕 멀티 큐브 솔버</h1>
-          <span class="brand-sub">5종 3D 큐브 시뮬레이터 · 자동 해법 · 내 큐브 색칠 입력</span>
+          <span class="brand-sub">6종 3D 큐브 시뮬레이터 · 최소 수 해법 · 내 큐브 색칠 입력</span>
         </div>
       </div>
 
@@ -27,6 +27,7 @@
         <button class="pz-btn" data-puzzle="4x4">🧊 4×4 리벤지</button>
         <button class="pz-btn" data-puzzle="mirror">🪞 미러 큐브</button>
         <button class="pz-btn" data-puzzle="pyraminx">🔺 피라밍크스</button>
+        <button class="pz-btn" data-puzzle="megaminx">⬟ 메가밍크스</button>
       </nav>
 
       <div class="top-controls">
@@ -113,7 +114,7 @@
 
             <div class="speed-row">
               <label for="speed-slider">애니메이션 속도:</label>
-              <input type="range" id="speed-slider" min="0.4" max="4.0" step="0.1" value="1.2">
+              <input type="range" id="speed-slider" min="0.4" max="6.0" step="0.1" value="1.2">
               <span id="speed-label">1.2x</span>
             </div>
 
@@ -174,6 +175,7 @@
 
   <script src="solver.js"></script>
   <script src="kociemba.js"></script>
+  <script src="megaminx.js"></script>
   <script src="puzzles.js"></script>
   <script src="app.js"></script>
 </body>
