@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>⚔️ 쌈뽕 용사 키우기 (SsamPong Idle RPG)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="rpg-shell">
+    <!-- Top Resource & Hero Header -->
+    <header class="rpg-header">
+      <div class="header-left">
+        <a href="../index.html" class="btn-hub">🏠 허브</a>
+        <div class="hero-id">
+          <span class="hero-lv" id="hero-lv-badge">Lv.1</span>
+          <div class="hero-meta">
+            <h1>⚔️ 쌈뽕 용사 키우기</h1>
+            <div class="exp-bar-bg"><div class="exp-bar-fill" id="exp-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resource-bar">
+        <div class="res-pill res-cp" title="종합 전투력">⚡ <strong id="res-cp">0</strong></div>
+        <div class="res-pill res-gold" title="골드">🪙 <strong id="res-gold">0</strong></div>
+        <div class="res-pill res-gems" title="보석 (장비 소환)">💎 <strong id="res-gems">0</strong></div>
+        <div class="res-pill res-souls" title="영혼석 (영구 환생 보너스)">🌟 <strong id="res-souls">0</strong></div>
+        <button id="btn-sound" class="icon-btn" title="사운드 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Battle Arena -->
+    <section class="arena-section">
+      <div class="arena-top-bar">
+        <div class="stage-info">
+          <span class="stage-title" id="stage-title">🌿 에메랄드 초원 · STAGE 1</span>
+          <span class="wave-badge" id="wave-badge">WAVE 1 / 5</span>
+        </div>
+        <button id="btn-boss-challenge" class="btn-boss hidden">👑 보스 재도전!</button>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="battleCanvas"></canvas>
+        <div class="tap-hint">👆 화면을 클릭/터치하면 추가 검기 공격!</div>
+      </div>
+
+      <!-- Active Skill Hotbar + Auto Skill Toggle -->
+      <div class="skill-hotbar">
+        <button id="btn-auto-skill" class="btn-auto active">⚡ 자동 스킬 ON</button>
+        <div class="skill-slots">
+          <button class="skill-slot-btn" data-skill="flame" title="[Q] 화염 검기">
+            <span class="sk-key">Q</span><span class="sk-ico">🔥</span><span class="sk-cd"></span>
+          </button>
+          <button class="skill-slot-btn" data-skill="thunder" title="[W] 번개 낙뢰">
+            <span class="sk-key">W</span><span class="sk-ico">⚡</span><span class="sk-cd"></span>
+          </button>
+          <button class="skill-slot-btn" data-skill="blessing" title="[E] 성스러운 빛">
+            <span class="sk-key">E</span><span class="sk-ico">🛡️</span><span class="sk-cd"></span>
+          </button>
+          <button class="skill-slot-btn" data-skill="meteor" title="[R] 메테오 폭격">
+            <span class="sk-key">R</span><span class="sk-ico">☄️</span><span class="sk-cd"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Always-Visible Quest Mission Bar -->
+    <section class="quest-bar" id="quest-bar" title="퀘스트 완료 시 클릭해 보상을 받으세요!">
+      <span id="quest-title">📜 [퀘스트 #1] 몬스터 처치 (0 / 13)</span>
+      <span class="quest-reward" id="quest-reward">💎 160</span>
+    </section>
+
+    <!-- Bottom Growth Deck (5 Tabs) -->
+    <section class="growth-deck">
+      <nav class="deck-tabs">
+        <button class="deck-tab active" data-tab="stats">📈 스탯 강화</button>
+        <button class="deck-tab" data-tab="skills">🔥 스킬</button>
+        <button class="deck-tab" data-tab="gacha">🎰 장비 소환</button>
+        <button class="deck-tab" data-tab="inventory">🎒 장비 · 펫</button>
+        <button class="deck-tab" data-tab="rebirth">✨ 초월 환생</button>
+      </nav>
+      <div class="deck-content" id="deck-content"></div>
+    </section>
+  </div>
+
+  <!-- Gacha Pull Result Modal -->
+  <div id="gacha-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2>🎰 소환 결과</h2>
+      <div class="gacha-result-grid" id="gacha-result-grid"></div>
+      <button id="btn-close-gacha" class="btn-gacha g1">확인 (최강 자동 장착 완료!)</button>
+    </div>
+  </div>
+
+  <!-- Offline Idle Rewards Modal -->
+  <div id="offline-modal" class="modal-backdrop hidden">
+    <div class="modal-box offline-box">
+      <div class="offline-icon">💤⚔️</div>
+      <h2>오프라인 방치 보상 도착!</h2>
+      <p class="offline-desc">자리를 비운 <strong id="offline-time-txt">0분</strong> 동안 용사가 쉬지 않고 몬스터를 처치했습니다!</p>
+      <div class="offline-rewards">
+        <div><span>처치 몬스터</span><strong id="offline-kills-txt">0마리</strong></div>
+        <div><span>획득 골드</span><strong id="offline-gold-txt" style="color:#fbbf24">+0 G</strong></div>
+        <div><span>획득 경험치</span><strong id="offline-exp-txt" style="color:#34d399">+0 EXP</strong></div>
+      </div>
+      <button id="btn-close-offline" class="btn-gacha g10">🎁 보상 모두 수령!</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
