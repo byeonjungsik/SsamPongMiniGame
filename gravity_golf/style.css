@@ -1,0 +1,225 @@
+/* 🕳️ 블랙홀 우주 골프 - Deep Space Neon Physics Theme */
+:root {
+  --bg: #040712;
+  --panel: rgba(12, 18, 36, 0.9);
+  --border: rgba(129, 140, 248, 0.25);
+  --text: #f1f5f9;
+  --dim: #94a3b8;
+  --cyan: #38bdf8;
+  --purple: #a855f7;
+  --amber: #facc15;
+  --emerald: #10b981;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: radial-gradient(circle at 50% 0%, #17123a 0%, var(--bg) 65%);
+  color: var(--text);
+  min-height: 100vh;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+.golf-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+
+.btn-hub {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.btn-hub:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); }
+
+.logo-ico { font-size: 1.8rem; }
+.brand h1 {
+  font-size: 1.12rem; font-weight: 900;
+  background: linear-gradient(90deg, #38bdf8, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand .sub { font-size: 0.74rem; color: var(--dim); display: block; }
+
+.hud-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.stage-pill { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+.pill strong { color: #facc15; }
+.par-txt { color: var(--dim); font-size: 0.74rem; }
+.par-txt em { font-style: normal; color: #cbd5e1; }
+
+.btn-tool {
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.07);
+  color: var(--text);
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-tool:hover { border-color: var(--cyan); background: rgba(56,189,248,0.18); }
+.btn-purple { background: linear-gradient(135deg, #7c3aed, #db2777); border-color: transparent; }
+
+/* Space Canvas Viewport */
+.space-wrap { width: 100%; }
+
+.canvas-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 580;
+  border-radius: 20px;
+  background: #030612;
+  border: 2px solid var(--border);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#golfCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.stage-banner {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  pointer-events: none;
+  background: rgba(6, 10, 24, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 7px 13px;
+  backdrop-filter: blur(8px);
+}
+.stage-banner strong { display: block; font-size: 0.88rem; color: #e2e8f0; }
+.stage-banner span { font-size: 0.74rem; color: var(--dim); }
+
+.legend-bar {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 10, 24, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+
+/* Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 18, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 390px;
+  border-radius: 20px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-stars { font-size: 2.3rem; letter-spacing: 6px; }
+.modal-sub { font-size: 0.9rem; color: var(--dim); }
+.modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+
+.btn-pri, .btn-sec {
+  border: none;
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+}
+.btn-pri { background: linear-gradient(135deg, #0284c7, #6366f1); }
+.btn-sec { background: rgba(255,255,255,0.1); border: 1px solid var(--border); }
+
+.stages-card { max-width: 620px; }
+.stages-head { display: flex; justify-content: space-between; align-items: center; }
+.stages-head h2 { font-size: 1.05rem; }
+
+.stages-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.st-tile {
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.75);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.st-tile:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.18); }
+.st-tile.current { border-color: #facc15; background: rgba(250, 204, 21, 0.16); }
+.st-tile .st-stars { font-size: 0.85rem; }
+
+@media (max-width: 640px) {
+  .stages-grid { grid-template-columns: repeat(3, 1fr); }
+  .legend-bar { display: none; }
+}

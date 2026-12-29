@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🕳️ 쌈뽕 블랙홀 우주 골프 (Gravity Orbit Golf)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="golf-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <a href="../index.html" class="btn-hub">🏠 허브</a>
+        <span class="logo-ico">🕳️</span>
+        <div>
+          <h1>블랙홀 우주 골프</h1>
+          <span class="sub">행성과 블랙홀의 진짜 중력을 이용해 웜홀로 스윙바이 골인하세요!</span>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill stage-pill" id="stage-label">STAGE 1 / 12</div>
+        <div class="pill">시도 <strong id="shots-val">0</strong> <span class="par-txt">(PAR <em id="par-val">2</em>)</span></div>
+        <div class="pill">⭐ <strong id="total-stars">0</strong></div>
+        <button id="btn-stages" class="btn-tool">🗺️ 스테이지</button>
+        <button id="btn-random" class="btn-tool btn-purple">🎲 랜덤 코스</button>
+        <button id="btn-retry" class="btn-tool" title="재시도 (R)">🔄</button>
+        <button id="btn-sound" class="btn-tool" title="사운드 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Space Viewport -->
+    <main class="space-wrap">
+      <div class="canvas-box">
+        <canvas id="golfCanvas"></canvas>
+
+        <!-- Stage Title & Legend Overlay -->
+        <div class="stage-banner" id="stage-banner">
+          <strong id="stage-name">1. 첫 번째 중력 스윙바이</strong>
+          <span id="stage-tip">화면을 뒤로 당겼다 놓아 우주선을 발사하세요!</span>
+        </div>
+
+        <div class="legend-bar">
+          <span>🪐 행성 (인력)</span>
+          <span>🕳️ 블랙홀 (초강력 인력)</span>
+          <span>💫 화이트홀 (반중력 척력)</span>
+          <span>🌀 웜홀 (골인!)</span>
+        </div>
+
+        <!-- Clear Modal -->
+        <div id="clear-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <div class="modal-stars" id="clear-stars">⭐⭐⭐</div>
+            <h2 id="clear-title">HOLE IN ONE!</h2>
+            <p class="modal-sub" id="clear-sub">1번 만에 웜홀 진입 성공!</p>
+            <div class="modal-btns">
+              <button id="btn-replay-stage" class="btn-sec">🔄 다시 치기</button>
+              <button id="btn-next-stage" class="btn-pri">➡️ 다음 코스</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Select Modal -->
+        <div id="stages-overlay" class="overlay hidden">
+          <div class="modal-card stages-card">
+            <div class="stages-head">
+              <h2>🗺️ 우주 코스 선택 (12개 스테이지)</h2>
+              <button id="btn-close-stages" class="btn-sec">✕</button>
+            </div>
+            <div class="stages-grid" id="stages-grid"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

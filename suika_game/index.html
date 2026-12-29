@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🍉 쌈뽕 수박 게임 (Suika Fruit Merge)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="suika-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <a href="../index.html" class="btn-hub">🏠 허브</a>
+        <span class="logo-ico">🍉</span>
+        <div>
+          <h1>쌈뽕 수박 게임</h1>
+          <span class="sub">같은 과일을 합쳐 전설의 수박을 만들어 보세요!</span>
+        </div>
+      </div>
+
+      <div class="score-group">
+        <div class="score-pill">점수 <strong id="score-val">0</strong></div>
+        <div class="score-pill best">최고 <strong id="best-val">0</strong></div>
+        <div class="score-pill melon">🍉 <strong id="melon-val">0</strong></div>
+        <button id="btn-sound" class="icon-btn" title="사운드 켜기/끄기">🔊</button>
+        <button id="btn-restart" class="icon-btn" title="다시 시작">🔄</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="game-layout">
+      <!-- Left: Physics Fruit Box Canvas -->
+      <section class="board-panel">
+        <div class="canvas-holder" id="canvas-holder">
+          <canvas id="suikaCanvas"></canvas>
+
+          <!-- Danger Countdown Banner -->
+          <div id="danger-banner" class="danger-banner hidden">
+            ⚠️ 위험선 초과! <strong id="danger-sec">3.0</strong>초
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameover-overlay" class="overlay hidden">
+            <div class="overlay-card">
+              <div class="ov-ico">🍉💥</div>
+              <h2>게임 오버!</h2>
+              <p class="ov-score">최종 점수: <strong id="final-score">0</strong>점</p>
+              <p class="ov-best">최고 기록: <strong id="final-best">0</strong>점 · 만든 수박: <strong id="final-melons">0</strong>개</p>
+              <button id="btn-retry" class="btn-primary">🔄 다시 도전하기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Next Fruit, Special Skills, & Evolution Wheel -->
+      <aside class="side-panel">
+        <!-- Next Fruit Card -->
+        <div class="card next-card">
+          <div class="card-title">👀 다음 과일</div>
+          <div class="next-preview">
+            <canvas id="nextCanvas" width="90" height="90"></canvas>
+            <div class="next-meta">
+              <strong id="next-name">체리</strong>
+              <span id="next-tier">1단계 과일</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Special Items (1 per game!) -->
+        <div class="card skill-card">
+          <div class="card-title">✨ 쌈뽕 특수 아이템 (판당 1회)</div>
+          <div class="item-btns">
+            <button id="btn-shake" class="item-btn">
+              <span>🫨 상자 흔들기</span>
+              <em id="cnt-shake">남음 1</em>
+            </button>
+            <button id="btn-pop" class="item-btn">
+              <span>🔨 꼬마과일 제거</span>
+              <em id="cnt-pop">남음 1</em>
+            </button>
+          </div>
+        </div>
+
+        <!-- Evolution Guide -->
+        <div class="card evo-card">
+          <div class="card-title">🌱 과일 진화 순서 (11단계)</div>
+          <div class="evo-list" id="evo-list"></div>
+        </div>
+
+        <div class="tip-box">
+          🖱️ 마우스/손가락으로 위치를 맞추고 <strong>클릭(또는 Space)</strong>으로 떨어뜨리세요! 수박 2개가 만나면 <strong>+5,000점 빅뱅 보너스!</strong>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
