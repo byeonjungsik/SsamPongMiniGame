@@ -137,18 +137,32 @@
     }
 
     // =========================================================================
-    // SAVE / LOAD & OFFLINE IDLE REWARD
+    // SAVE / LOAD & OFFLINE IDLE REWARD (초고속 즉시 저장 + 백업 키 이중화)
     // =========================================================================
-    saveGame() {
+    saveGame(showFlash = false) {
+      if (this.isResetting) return;
       this.state.lastSaveTime = Date.now();
       try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(this.state));
+        const serialized = JSON.stringify(this.state);
+        localStorage.setItem(SAVE_KEY, serialized);
+        localStorage.setItem(SAVE_KEY + '_bak', serialized);
       } catch (_) {}
+
+      const badge = document.getElementById('btn-save-now');
+      if (badge && showFlash) {
+        badge.innerText = '💾 저장 완료!';
+        badge.classList.add('flash');
+        clearTimeout(this.saveFlashTimer);
+        this.saveFlashTimer = setTimeout(() => {
+          badge.innerText = '💾 자동저장';
+          badge.classList.remove('flash');
+        }, 700);
+      }
     }
 
     loadGame() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_KEY + '_bak');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed.stage === 'number') {
@@ -158,9 +172,9 @@
           this.state.equipped = Object.assign(this.createDefaultState().equipped, parsed.equipped || {});
           this.state.inventory = Object.assign({ w0: 1, a0: 1, p0: 1 }, parsed.inventory || {});
 
-          // Calculate Offline Idle Rewards (if away >= 25 seconds, capped at 12 hours)
+          // Calculate Offline Idle Rewards (if away >= 20 seconds, capped at 12 hours)
           const elapsedSec = Math.floor((Date.now() - (this.state.lastSaveTime || Date.now())) / 1000);
-          if (elapsedSec >= 25) {
+          if (elapsedSec >= 20) {
             const cappedSec = Math.min(elapsedSec, 12 * 3600);
             const killsPerMin = 12 * Math.min(3, this.getAtkSpeed());
             const estKills = Math.max(1, Math.floor((cappedSec / 60) * killsPerMin * 0.65));
@@ -169,6 +183,7 @@
 
             this.state.gold += goldReward;
             this.gainExp(expReward);
+            this.saveGame(false);
             this.showOfflineModal(cappedSec, estKills, goldReward, expReward);
           }
         }
@@ -434,6 +449,7 @@
       this.isRunningToNext = true;
       this.runTimer = 0.42;
 
+      this.saveGame(false);
       this.updateTopHUD();
       this.renderQuestBar();
       this.renderCurrentTab();
@@ -445,6 +461,7 @@
       this.state.farmingMode = true;
       this.state.wave = 1;
       this.addFloatText(0.32, 0.3, wasBoss ? '💀 보스 패배! 안전 파밍 모드 전환' : '💀 후퇴 후 회복!', '#fb7185', 18);
+      this.saveGame(false);
       this.spawnEnemy();
       this.updateTopHUD();
     }
@@ -454,6 +471,7 @@
       this.state.wave = 5;
       this.hero.hp = this.hero.maxHp;
       this.isRunningToNext = false;
+      this.saveGame(false);
       this.spawnEnemy();
       this.updateTopHUD();
     }
@@ -544,6 +562,7 @@
       if (bought > 0) {
         if (statId === 'hp') this.recalcHeroMaxHp(false);
         this.sfx.beep(560, 820, 0.07, 'triangle', 0.1);
+        this.saveGame(false);
         this.updateTopHUD();
         this.renderQuestBar();
         this.renderCurrentTab();
@@ -558,6 +577,7 @@
       this.state.gold -= cost;
       this.state.skillLvs[skillId] = (this.state.skillLvs[skillId] || 1) + 1;
       this.sfx.beep(660, 1020, 0.1, 'sine', 0.12);
+      this.saveGame(false);
       this.updateTopHUD();
       this.renderCurrentTab();
     }
@@ -601,6 +621,7 @@
       }
 
       this.autoEquipBest(true);
+      this.saveGame(true);
       this.showGachaModal(pulls);
       this.updateTopHUD();
       this.renderQuestBar();
@@ -641,6 +662,7 @@
         this.state.equipped[slot] = bestId;
       }
       this.recalcHeroMaxHp(false);
+      this.saveGame(false);
       if (!silent) {
         this.sfx.beep(720, 1080, 0.12, 'sine', 0.14);
         this.updateTopHUD();
@@ -653,6 +675,7 @@
       if (!item || !this.state.inventory[itemId]) return;
       this.state.equipped[item.slot] = itemId;
       this.recalcHeroMaxHp(false);
+      this.saveGame(false);
       this.sfx.beep(620, 900, 0.08, 'triangle', 0.1);
       this.updateTopHUD();
       this.renderCurrentTab();
@@ -672,6 +695,7 @@
       this.state.gems += q.gemReward;
       this.state.questIdx++;
       if (q.type === 'kills') this.state.questProgress.kills = 0;
+      this.saveGame(true);
       this.sfx.levelUp();
       this.addFloatText(0.5, 0.2, `📜 퀘스트 완료! +${q.gemReward} 💎`, '#38bdf8', 22);
       this.updateTopHUD();
@@ -726,11 +750,11 @@
     }
 
     update(dt) {
-      // Save every 5s
+      // Fast 1-second background auto-save (in addition to instant save on every action & exit!)
       this.saveTimer += dt;
-      if (this.saveTimer >= 5.0) {
+      if (this.saveTimer >= 1.0) {
         this.saveTimer = 0;
-        this.saveGame();
+        this.saveGame(false);
       }
 
       // Passive HP regen
@@ -1292,6 +1316,24 @@
         soundBtn.innerText = this.sfx.enabled ? '🔊' : '🔇';
       });
 
+      // Manual instant save button + guaranteed save on page exit / tab switch / hub click!
+      const saveBtn = document.getElementById('btn-save-now');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          this.saveGame(true);
+          this.sfx.beep(780, 1080, 0.08, 'sine', 0.1);
+        });
+      }
+      const hubLink = document.querySelector('.btn-hub');
+      if (hubLink) {
+        hubLink.addEventListener('click', () => this.saveGame(false));
+      }
+      window.addEventListener('beforeunload', () => this.saveGame(false));
+      window.addEventListener('pagehide', () => this.saveGame(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) this.saveGame(false);
+      });
+
       // Boss challenge button
       document.getElementById('btn-boss-challenge').addEventListener('click', () => this.challengeBoss());
 
@@ -1304,6 +1346,7 @@
         this.state.autoSkill = !this.state.autoSkill;
         autoBtn.classList.toggle('active', this.state.autoSkill);
         autoBtn.innerText = this.state.autoSkill ? '⚡ 자동 스킬 ON' : '⚡ 자동 스킬 OFF';
+        this.saveGame(false);
       });
 
       // Active Skill Hotbar Buttons & Keyboard Q/W/E/R
@@ -1567,7 +1610,9 @@
       box.querySelector('#btn-do-rebirth').addEventListener('click', () => this.doRebirth());
       box.querySelector('#btn-hard-reset').addEventListener('click', () => {
         if (confirm('정말로 모든 데이터를 처음부터 초기화하시겠습니까?')) {
+          this.isResetting = true;
           localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem(SAVE_KEY + '_bak');
           location.reload();
         }
       });

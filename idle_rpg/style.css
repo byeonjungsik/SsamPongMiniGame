@@ -128,6 +128,25 @@ body {
   cursor: pointer;
 }
 
+.save-badge-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.save-badge-btn.flash {
+  background: rgba(16, 185, 129, 0.35);
+  border-color: #34d399;
+  color: #fff;
+  transform: scale(1.04);
+}
+
 /* Battle Arena */
 .arena-section {
   border-radius: 18px;
