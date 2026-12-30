@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🔦 레이저 거울 퍼즐 - SsamPong Optics</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>🔦 레이저 거울 퍼즐</h1>
+          <span class="subtitle">OPTICS LOGIC PUZZLE · 12 STAGES</span>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
+        <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-num">STAGE 1</span>
+          <span class="sep">·</span>
+          <span id="stage-title">첫 번째 반사</span>
+          <span class="caret">▾</span>
+        </button>
+        <button id="btn-next" class="nav-btn" title="다음 스테이지">▶</button>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill">
+          <span class="label">목표</span>
+          <span id="target-progress" class="val cyan">0 / 1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">클리어</span>
+          <span id="total-cleared" class="val green">0 / 12</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="stage-area">
+      <!-- Hint / Concept strip -->
+      <div class="info-strip">
+        <span id="stage-desc" class="desc-text">거울을 빈 칸에 배치하고 클릭해 각도를 회전시켜 모든 수정 타겟에 레이저를 연결하세요.</span>
+        <div class="quick-actions">
+          <button id="btn-hint" class="action-btn gold" title="정답 조각 1개의 위치와 각도를 표시합니다">💡 힌트</button>
+          <button id="btn-clear" class="action-btn" title="배치한 모든 거울 회수">🔄 초기화</button>
+        </div>
+      </div>
+
+      <!-- Canvas Board -->
+      <div class="board-frame">
+        <canvas id="optics-canvas" width="600" height="600"></canvas>
+
+        <!-- Stage Clear Overlay -->
+        <div id="win-overlay" class="win-overlay hidden">
+          <div class="win-card">
+            <div class="win-icon">✨💎✨</div>
+            <h2 id="win-title">STAGE 1 클리어!</h2>
+            <p id="win-sub">모든 광학 크리스탈이 완벽하게 연결되었습니다.</p>
+            <div class="win-btns">
+              <button id="btn-win-replay" class="btn-secondary">다시 보기</button>
+              <button id="btn-win-next" class="btn-primary">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Tool Dock -->
+      <div class="tool-dock">
+        <button id="tool-mirror" class="tool-btn active" data-tool="mirror">
+          <span class="tool-icon mirror-icon">╱</span>
+          <div class="tool-meta">
+            <span class="tool-name">거울 (Mirror)</span>
+            <span class="tool-sub">90° 직각 반사</span>
+          </div>
+          <span id="count-mirror" class="tool-count">1</span>
+        </button>
+
+        <button id="tool-splitter" class="tool-btn" data-tool="splitter">
+          <span class="tool-icon splitter-icon">◈</span>
+          <div class="tool-meta">
+            <span class="tool-name">분광기 (Splitter)</span>
+            <span class="tool-sub">직진 + 90° 동시 분기</span>
+          </div>
+          <span id="count-splitter" class="tool-count">0</span>
+        </button>
+
+        <button id="tool-erase" class="tool-btn erase-btn" data-tool="erase">
+          <span class="tool-icon">🧹</span>
+          <div class="tool-meta">
+            <span class="tool-name">회수 (Remove)</span>
+            <span class="tool-sub">우클릭으로도 회수 가능</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="controls-legend">
+        <span><b>좌클릭(빈 칸)</b> 배치</span>
+        <span>·</span>
+        <span><b>좌클릭(조각)</b> ╱ ↔ ╲ 회전</span>
+        <span>·</span>
+        <span><b>우클릭(조각)</b> 회수</span>
+        <span>·</span>
+        <span><b>단축키</b> 1: 거울 · 2: 분광기 · 3: 회수 · H: 힌트</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🔦 스테이지 선택 (12 Levels)</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div id="stage-grid" class="stage-grid"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

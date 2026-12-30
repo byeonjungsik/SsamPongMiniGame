@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🖼️ 쌈뽕 네모네모 로직 (Nonogram / Picross)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="nono-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <a href="../index.html" class="btn-hub">🏠 허브</a>
+        <span class="logo-ico">🖼️</span>
+        <div>
+          <h1>네모네모 로직 (Nonogram)</h1>
+          <span class="sub">가로·세로 숫자 힌트만으로 숨겨진 픽셀 아트를 추리하세요!</span>
+        </div>
+      </div>
+
+      <div class="top-stats">
+        <div class="pill">⏱️ <strong id="timer-val">00:00</strong></div>
+        <div class="pill">❌ 실수 <strong id="mistake-val">0</strong></div>
+        <div class="pill">🏆 클리어 <strong id="clear-count">0 / 15</strong></div>
+        <button id="btn-sound" class="icon-btn" title="사운드 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- Left: Puzzle Selection Sidebar -->
+      <aside class="puzzle-sidebar">
+        <div class="side-head">
+          <div class="size-tabs" id="size-tabs">
+            <button class="sz-btn active" data-size="5">5×5 초급</button>
+            <button class="sz-btn" data-size="10">10×10 중급</button>
+            <button class="sz-btn" data-size="15">15×15 고급</button>
+          </div>
+        </div>
+
+        <div class="puzzle-list" id="puzzle-list"></div>
+
+        <button id="btn-random-puzzle" class="btn-random">🎲 현재 크기 무한 랜덤 생성</button>
+
+        <div class="guide-box">
+          <strong>📖 조작 방법</strong>
+          <p>• <strong>좌클릭/드래그</strong>: 칸 칠하기</p>
+          <p>• <strong>우클릭/드래그</strong>: 빈칸(`×`) 표시</p>
+          <p>• 완성된 줄의 숫자는 자동으로 흐려지며, 남은 빈칸에 자동으로 `×`가 채워집니다.</p>
+        </div>
+      </aside>
+
+      <!-- Right: Nonogram Interactive Board -->
+      <section class="board-stage">
+        <div class="board-header">
+          <div class="cur-title-wrap">
+            <span class="size-badge" id="cur-size-badge">5×5</span>
+            <h2 id="cur-puzzle-title">퍼즐 #1 · ???</h2>
+          </div>
+
+          <div class="board-tools">
+            <div class="tool-toggle">
+              <button id="mode-fill" class="mode-btn active" title="좌클릭 시 칸 칠하기">⬛ 칠하기</button>
+              <button id="mode-mark" class="mode-btn" title="좌클릭 시 X 표시 (모바일/트랙패드 추천)">❌ X 표시</button>
+            </div>
+            <button id="btn-hint" class="btn-tool" title="정답 칸 1개 공개">💡 힌트 (<span id="hint-left">3</span>)</button>
+            <button id="btn-auto-x" class="btn-tool active" title="줄 완성 시 남은 빈칸 자동 X 채우기">✨ 자동 X</button>
+            <button id="btn-reset" class="btn-tool" title="현재 퍼즐 초기화">🔄 초기화</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Grid Container -->
+        <div class="grid-scroll">
+          <div class="nono-board" id="nono-board"></div>
+        </div>
+
+        <!-- Win Reveal Banner -->
+        <div id="win-banner" class="win-banner hidden">
+          <div class="win-art-wrap">
+            <canvas id="winArtCanvas" width="120" height="120"></canvas>
+          </div>
+          <div class="win-info">
+            <span class="win-tag">✨ LOGIC COMPLETE!</span>
+            <h3 id="win-name">하트 완성!</h3>
+            <p id="win-stats">클리어 시간 00:18 · 실수 0회</p>
+          </div>
+          <button id="btn-next-puzzle" class="btn-primary">➡️ 다음 퍼즐</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
