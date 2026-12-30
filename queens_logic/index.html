@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>👑 퀸즈 컬러 퍼즐 - SsamPong Queens Logic</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>👑 퀸즈 컬러 퍼즐</h1>
+          <span class="subtitle">QUEENS LOGIC · 20 STAGES + INFINITE</span>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
+        <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-diff-badge" class="diff-dot easy">쉬움</span>
+          <span id="stage-num">STAGE 1</span>
+          <span class="sep">·</span>
+          <span id="stage-title">왕관의 서막</span>
+          <span class="caret">▾</span>
+        </button>
+        <button id="btn-next" class="nav-btn" title="다음 스테이지">▶</button>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill">
+          <span class="label">왕관</span>
+          <span id="crown-progress" class="val gold">0 / 5</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">클리어</span>
+          <span id="total-cleared" class="val green">0 / 20</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Difficulty Selector Bar -->
+    <section class="diff-bar" aria-label="난이도 선택">
+      <div class="diff-tabs">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="dot easy"></span>
+          <span>쉬움</span>
+          <span class="diff-meta">5×5</span>
+          <span class="diff-count" id="diff-cnt-easy">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="normal">
+          <span class="dot normal"></span>
+          <span>보통</span>
+          <span class="diff-meta">6×6</span>
+          <span class="diff-count" id="diff-cnt-normal">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="dot hard"></span>
+          <span>어려움</span>
+          <span class="diff-meta">7×7</span>
+          <span class="diff-count" id="diff-cnt-hard">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="master">
+          <span class="dot master"></span>
+          <span>마스터</span>
+          <span class="diff-meta">8×8</span>
+          <span class="diff-count" id="diff-cnt-master">0/5</span>
+        </button>
+      </div>
+
+      <button id="btn-random" class="random-btn" title="현재 선택한 난이도로 유일 해가 보장된 랜덤 퍼즐을 생성합니다">
+        🎲 랜덤 도전
+      </button>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="stage-area">
+      <!-- Info / Conflict / Quick Actions Strip -->
+      <div id="info-strip" class="info-strip">
+        <div class="status-msg-wrap">
+          <span id="conflict-badge" class="conflict-badge hidden">⚠️ 규칙 위반</span>
+          <span id="stage-desc" class="desc-text">모든 가로줄·세로줄·색상 구역에 왕관 1개씩 배치하세요. 왕관끼리는 대각선으로도 인접할 수 없습니다.</span>
+        </div>
+        <div class="quick-actions">
+          <button id="btn-auto-x" class="action-btn toggle-on" title="왕관 배치 시 불가능한 칸에 자동으로 × 표시 (단축키 A)">
+            <span class="toggle-dot"></span>
+            <span>자동 X 표시</span>
+          </button>
+          <button id="btn-hint" class="action-btn gold" title="오답 왕관 제거 또는 정답 왕관 1개 배치 (무제한 · 페널티 없음)">💡 힌트</button>
+          <button id="btn-clear" class="action-btn" title="보드의 모든 표시 초기화">🔄 초기화</button>
+        </div>
+      </div>
+
+      <!-- Queens Board Frame -->
+      <div class="board-frame">
+        <div id="queens-board" class="queens-board" role="grid" aria-label="퀸즈 컬러 퍼즐 보드"></div>
+
+        <!-- Stage Clear Overlay -->
+        <div id="win-overlay" class="win-overlay hidden">
+          <div class="win-card">
+            <div class="win-icon">✨👑✨</div>
+            <h2 id="win-title">STAGE 1 클리어!</h2>
+            <p id="win-sub">모든 왕관이 완벽한 균형으로 배치되었습니다.</p>
+            <div class="win-btns">
+              <button id="btn-win-replay" class="btn-secondary">보드 보기</button>
+              <button id="btn-win-next" class="btn-primary">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Region Status Tracker -->
+      <div class="region-tracker-bar">
+        <span class="tracker-label">구역 현황</span>
+        <div id="region-chips" class="region-chips"></div>
+      </div>
+
+      <!-- Rules Compact Pill Bar -->
+      <div class="rules-bar">
+        <div class="rule-item"><span class="rule-num">1</span> 가로·세로줄당 👑 1개</div>
+        <div class="rule-item"><span class="rule-num">2</span> 색상 구역당 👑 1개</div>
+        <div class="rule-item"><span class="rule-num">3</span> 대각선 포함 인접 금지</div>
+      </div>
+
+      <!-- Controls Legend -->
+      <div class="controls-legend">
+        <span><b>좌클릭</b> 빈칸 → × → 👑 → 빈칸</span>
+        <span>·</span>
+        <span><b>드래그</b> × 연속 표시/지우기</span>
+        <span>·</span>
+        <span><b>우클릭</b> × 바로 토글</span>
+        <span>·</span>
+        <span><b>단축키</b> A: 자동X · H: 힌트 · R: 초기화 · N: 랜덤</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>👑 스테이지 선택 (20 Levels)</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div id="stage-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

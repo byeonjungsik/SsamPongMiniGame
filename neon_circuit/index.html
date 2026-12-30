@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>⚡ 네온 회로 돌리기 - SsamPong Circuit</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>⚡ 네온 회로 돌리기</h1>
+          <span class="subtitle">NEON CIRCUIT · 20 STAGES + INFINITE</span>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
+        <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-diff-badge" class="diff-dot easy">쉬움</span>
+          <span id="stage-num">STAGE 1</span>
+          <span class="sep">·</span>
+          <span id="stage-title">첫 번째 전류</span>
+          <span class="caret">▾</span>
+        </button>
+        <button id="btn-next" class="nav-btn" title="다음 스테이지">▶</button>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill">
+          <span class="label">전구</span>
+          <span id="bulb-progress" class="val amber">0 / 0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">클리어</span>
+          <span id="total-cleared" class="val green">0 / 20</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Difficulty Selector Bar -->
+    <section class="diff-bar" aria-label="난이도 선택">
+      <div class="diff-tabs">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="dot easy"></span>
+          <span>쉬움</span>
+          <span class="diff-meta">5×5</span>
+          <span class="diff-count" id="diff-cnt-easy">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="normal">
+          <span class="dot normal"></span>
+          <span>보통</span>
+          <span class="diff-meta">6×6</span>
+          <span class="diff-count" id="diff-cnt-normal">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="dot hard"></span>
+          <span>어려움</span>
+          <span class="diff-meta">7×7</span>
+          <span class="diff-count" id="diff-cnt-hard">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="master">
+          <span class="dot master"></span>
+          <span>마스터</span>
+          <span class="diff-meta">8×8</span>
+          <span class="diff-count" id="diff-cnt-master">0/5</span>
+        </button>
+      </div>
+
+      <button id="btn-random" class="random-btn" title="현재 선택한 난이도로 무한 랜덤 회로를 생성합니다">
+        🎲 랜덤 도전
+      </button>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="stage-area">
+      <!-- Hint / Concept strip -->
+      <div class="info-strip">
+        <span id="stage-desc" class="desc-text">회로 타일을 회전해 발전기(⚡)에서 모든 전구(💡)까지 빈틈없이 연결하세요.</span>
+        <div class="quick-actions">
+          <button id="btn-sound" class="action-btn icon-only" title="사운드 켜기/끄기" aria-label="사운드 토글">🔊</button>
+          <button id="btn-hint" class="action-btn gold" title="정답 방향이 다른 타일 1개를 즉시 맞춥니다 (무제한)">💡 힌트</button>
+          <button id="btn-reset" class="action-btn" title="현재 스테이지를 처음 상태로 되돌립니다">🔄 초기화</button>
+        </div>
+      </div>
+
+      <!-- Canvas Board -->
+      <div class="board-frame">
+        <canvas id="circuit-canvas" width="600" height="600"></canvas>
+
+        <!-- Stage Clear Overlay -->
+        <div id="win-overlay" class="win-overlay hidden">
+          <div class="win-card">
+            <div class="win-icon">⚡💡✨</div>
+            <h2 id="win-title">STAGE 1 클리어!</h2>
+            <p id="win-sub">모든 네온 전구가 완벽하게 점등되었습니다.</p>
+            <div class="win-stats" id="win-stats">회전 0회 · 누전 0개</div>
+            <div class="win-btns">
+              <button id="btn-win-replay" class="btn-secondary">다시 보기</button>
+              <button id="btn-win-next" class="btn-primary">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Strip -->
+      <div class="telemetry-bar">
+        <div class="tele-item">
+          <span class="tele-dot cyan"></span>
+          <span class="tele-label">전력 연결</span>
+          <span id="tele-powered" class="tele-val cyan">0 / 25</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-dot amber"></span>
+          <span class="tele-label">미연결 포트</span>
+          <span id="tele-dangling" class="tele-val amber">0</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-dot slate"></span>
+          <span class="tele-label">회전 횟수</span>
+          <span id="tele-moves" class="tele-val">0</span>
+        </div>
+      </div>
+
+      <div class="controls-legend">
+        <span><b>좌클릭</b> 시계 방향 90° 회전</span>
+        <span>·</span>
+        <span><b>우클릭</b> 반시계 방향 90° 회전</span>
+        <span>·</span>
+        <span><b>🔒 타일</b> 고정 배선</span>
+        <span>·</span>
+        <span><b>단축키</b> H: 힌트 · R: 초기화 · N: 랜덤</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚡ 스테이지 선택 (20 Levels)</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div id="stage-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

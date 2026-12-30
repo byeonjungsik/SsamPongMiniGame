@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>💡 라이트 업 (Akari) - SsamPong Logic</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <!-- Shared SVG gradients for crisp zero-duplicate bulb icons -->
+  <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <radialGradient id="bulbCore" cx="50%" cy="42%" r="55%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="48%" stop-color="#fef08a"/>
+        <stop offset="100%" stop-color="#f59e0b"/>
+      </radialGradient>
+      <radialGradient id="bulbErr" cx="50%" cy="42%" r="55%">
+        <stop offset="0%" stop-color="#fff1f2"/>
+        <stop offset="48%" stop-color="#fda4af"/>
+        <stop offset="100%" stop-color="#e11d48"/>
+      </radialGradient>
+    </defs>
+  </svg>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>💡 라이트 업 (Akari)</h1>
+          <span class="subtitle">ILLUMINATION LOGIC · 20 STAGES + INFINITE</span>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
+        <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-diff-badge" class="diff-dot easy">쉬움</span>
+          <span id="stage-num">STAGE 1</span>
+          <span class="sep">·</span>
+          <span id="stage-title">첫 번째 불빛</span>
+          <span class="caret">▾</span>
+        </button>
+        <button id="btn-next" class="nav-btn" title="다음 스테이지">▶</button>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill">
+          <span class="label">조명</span>
+          <span id="lit-progress" class="val amber">0 / 26</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">클리어</span>
+          <span id="total-cleared" class="val green">0 / 20</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Difficulty Selector Bar -->
+    <section class="diff-bar" aria-label="난이도 선택">
+      <div class="diff-tabs">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="dot easy"></span>
+          <span>쉬움</span>
+          <span class="diff-meta">6×6</span>
+          <span class="diff-count" id="diff-cnt-easy">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="normal">
+          <span class="dot normal"></span>
+          <span>보통</span>
+          <span class="diff-meta">7×7</span>
+          <span class="diff-count" id="diff-cnt-normal">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="dot hard"></span>
+          <span>어려움</span>
+          <span class="diff-meta">8×8</span>
+          <span class="diff-count" id="diff-cnt-hard">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="master">
+          <span class="dot master"></span>
+          <span>마스터</span>
+          <span class="diff-meta">9×9</span>
+          <span class="diff-count" id="diff-cnt-master">0/5</span>
+        </button>
+      </div>
+
+      <button id="btn-random" class="random-btn" title="현재 선택한 난이도로 무한 랜덤 퍼즐을 생성합니다">
+        🎲 랜덤 도전
+      </button>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="stage-area">
+      <!-- Hint / Concept Strip -->
+      <div class="info-strip">
+        <div class="desc-wrap">
+          <span id="stage-desc" class="desc-text">빈 칸에 전구(💡)를 배치해 모든 칸을 밝히세요. 숫자 벽은 상하좌우에 인접한 정확한 전구 개수를 뜻합니다.</span>
+          <span id="status-banner" class="status-banner hidden"></span>
+        </div>
+        <div class="quick-actions">
+          <button id="btn-hint" class="action-btn gold" title="오류 전구를 지적하거나 정답 전구 1개를 배치합니다 (무제한·페널티 없음)">💡 힌트</button>
+          <button id="btn-clear" class="action-btn" title="배치한 모든 전구와 표시 초기화">🔄 초기화</button>
+        </div>
+      </div>
+
+      <!-- Akari Board -->
+      <div class="board-frame">
+        <div class="board-inner">
+          <div id="akari-board" class="akari-board" role="grid" aria-label="라이트 업 퍼즐 보드"></div>
+          <svg id="conflict-svg" class="conflict-overlay" aria-hidden="true"></svg>
+        </div>
+
+        <!-- Stage Clear Overlay -->
+        <div id="win-overlay" class="win-overlay hidden">
+          <div class="win-card">
+            <div class="win-icon">✨💡✨</div>
+            <h2 id="win-title">STAGE 1 클리어!</h2>
+            <p id="win-sub">모든 칸이 충돌 없이 완벽하게 밝혀졌습니다.</p>
+            <div class="win-btns">
+              <button id="btn-win-replay" class="btn-secondary">보드 보기</button>
+              <button id="btn-win-next" class="btn-primary">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Mode & Status Dock -->
+      <div class="tool-dock">
+        <button id="mode-bulb" class="tool-btn active" data-mode="bulb">
+          <span class="tool-icon bulb-icon">💡</span>
+          <div class="tool-meta">
+            <span class="tool-name">전구 배치</span>
+            <span class="tool-sub">클릭으로 전구 ON/OFF</span>
+          </div>
+          <span id="count-bulbs" class="tool-count amber">0</span>
+        </button>
+
+        <button id="mode-mark" class="tool-btn mark-btn" data-mode="mark">
+          <span class="tool-icon mark-icon">✕</span>
+          <div class="tool-meta">
+            <span class="tool-name">✕ 표시</span>
+            <span class="tool-sub">불가 칸 메모 (우클릭 가능)</span>
+          </div>
+          <span id="count-marks" class="tool-count slate">0</span>
+        </button>
+
+        <div class="live-check-card" id="live-check-card">
+          <div class="check-row">
+            <span class="check-label">숫자 벽</span>
+            <span id="clue-progress" class="check-val">0 / 0</span>
+          </div>
+          <div class="check-row">
+            <span class="check-label">전구 충돌</span>
+            <span id="conflict-count" class="check-val ok">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-legend">
+        <span><b>좌클릭</b> 현재 모드 적용 (💡/✕)</span>
+        <span>·</span>
+        <span><b>우클릭</b> ✕ 표시 토글</span>
+        <span>·</span>
+        <span><b>규칙</b> 전구끼리 직선 시야 금지 · 숫자 벽 상하좌우 일치</span>
+        <span>·</span>
+        <span><b>단축키</b> 1: 전구 · 2: ✕ 표시 · H: 힌트 · R: 초기화 · N: 랜덤</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>💡 스테이지 선택 (20 Levels)</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div id="stage-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

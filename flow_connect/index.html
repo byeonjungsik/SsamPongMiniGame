@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🌈 컬러 파이프 잇기 - SsamPong Flow Connect</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>🌈 컬러 파이프 잇기</h1>
+          <span class="subtitle">FLOW CONNECT · 20 STAGES + INFINITE</span>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
+        <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-diff-badge" class="diff-dot easy">쉬움</span>
+          <span id="stage-num">STAGE 1</span>
+          <span class="sep">·</span>
+          <span id="stage-title">네온의 시작</span>
+          <span class="caret">▾</span>
+        </button>
+        <button id="btn-next" class="nav-btn" title="다음 스테이지">▶</button>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill">
+          <span class="label">연결</span>
+          <span id="connect-progress" class="val cyan">0 / 5</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">채움</span>
+          <span id="fill-progress" class="val amber">0%</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">클리어</span>
+          <span id="total-cleared" class="val green">0 / 20</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Difficulty Selector Bar -->
+    <section class="diff-bar" aria-label="난이도 선택">
+      <div class="diff-tabs">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="dot easy"></span>
+          <span>쉬움</span>
+          <span class="diff-meta">5×5</span>
+          <span class="diff-count" id="diff-cnt-easy">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="normal">
+          <span class="dot normal"></span>
+          <span>보통</span>
+          <span class="diff-meta">6×6</span>
+          <span class="diff-count" id="diff-cnt-normal">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="dot hard"></span>
+          <span>어려움</span>
+          <span class="diff-meta">7×7</span>
+          <span class="diff-count" id="diff-cnt-hard">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="master">
+          <span class="dot master"></span>
+          <span>마스터</span>
+          <span class="diff-meta">8×8</span>
+          <span class="diff-count" id="diff-cnt-master">0/5</span>
+        </button>
+      </div>
+
+      <button id="btn-random" class="random-btn" title="현재 선택한 난이도로 무한 랜덤 퍼즐을 생성합니다">
+        🎲 랜덤 도전
+      </button>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="stage-area">
+      <!-- Info & Quick Actions Strip -->
+      <div class="info-strip">
+        <span id="stage-desc" class="desc-text">같은 색 점을 드래그해 파이프로 연결하고, 보드의 모든 칸을 100% 채우세요!</span>
+        <div class="quick-actions">
+          <button id="btn-undo" class="action-btn" title="직전 동작 되돌리기 (Z)">↩ 되돌리기</button>
+          <button id="btn-hint" class="action-btn gold" title="정답 파이프 1개를 자동으로 연결합니다 (H · 페널티 없음)">💡 힌트</button>
+          <button id="btn-clear" class="action-btn" title="그린 모든 파이프 초기화 (R)">🔄 초기화</button>
+        </div>
+      </div>
+
+      <!-- Canvas Board -->
+      <div class="board-frame">
+        <canvas id="flow-canvas" width="600" height="600"></canvas>
+
+        <!-- Stage Clear Overlay -->
+        <div id="win-overlay" class="win-overlay hidden">
+          <div class="win-card">
+            <div class="win-icon">🌈✨⚡</div>
+            <h2 id="win-title">STAGE 1 클리어!</h2>
+            <p id="win-sub">모든 네온 파이프가 빈틈없이 100% 연결되었습니다.</p>
+            <div class="win-stats" id="win-stats"></div>
+            <div class="win-btns">
+              <button id="btn-win-replay" class="btn-secondary">다시 보기</button>
+              <button id="btn-win-next" class="btn-primary">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Color Pair Status Strip -->
+      <div id="color-strip" class="color-strip" aria-label="컬러 연결 상태"></div>
+
+      <div class="controls-legend">
+        <span><b>드래그</b> 파이프 연결 / 되감기</span>
+        <span>·</span>
+        <span><b>점 클릭</b> 해당 색 파이프 지우기</span>
+        <span>·</span>
+        <span><b>교차 드래그</b> 다른 파이프 자동 절단</span>
+        <span>·</span>
+        <span><b>단축키</b> H: 힌트 · Z: 되돌리기 · R: 초기화 · N: 랜덤</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🌈 스테이지 선택 (20 Levels)</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div id="stage-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

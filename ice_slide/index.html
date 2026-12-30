@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>❄️ 빙판길 슬라이딩 퍼즐 - SsamPong Ice Slide</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>❄️ 빙판길 슬라이딩 퍼즐</h1>
+          <span class="subtitle">ICE SLIDE LOGIC · 20 STAGES + INFINITE</span>
+        </div>
+      </div>
+
+      <div class="stage-nav">
+        <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
+        <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-diff-badge" class="diff-dot easy">쉬움</span>
+          <span id="stage-num">STAGE 1</span>
+          <span class="sep">·</span>
+          <span id="stage-title">첫 미끄럼틀</span>
+          <span class="caret">▾</span>
+        </button>
+        <button id="btn-next" class="nav-btn" title="다음 스테이지">▶</button>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill">
+          <span class="label">이동</span>
+          <span id="move-counter" class="val cyan">0</span>
+          <span class="par-sep">/</span>
+          <span id="par-display" class="val amber" title="BFS 계산 최소 최적 이동 횟수">Par 4</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">클리어</span>
+          <span id="total-cleared" class="val green">0 / 20</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Difficulty Selector Bar -->
+    <section class="diff-bar" aria-label="난이도 선택">
+      <div class="diff-tabs">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="dot easy"></span>
+          <span>쉬움</span>
+          <span class="diff-meta">7×7</span>
+          <span class="diff-count" id="diff-cnt-easy">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="normal">
+          <span class="dot normal"></span>
+          <span>보통</span>
+          <span class="diff-meta">8×8</span>
+          <span class="diff-count" id="diff-cnt-normal">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="dot hard"></span>
+          <span>어려움</span>
+          <span class="diff-meta">9×9</span>
+          <span class="diff-count" id="diff-cnt-hard">0/5</span>
+        </button>
+        <button class="diff-btn" data-diff="master">
+          <span class="dot master"></span>
+          <span>마스터</span>
+          <span class="diff-meta">10×10</span>
+          <span class="diff-count" id="diff-cnt-master">0/5</span>
+        </button>
+      </div>
+
+      <button id="btn-random" class="random-btn" title="현재 선택한 난이도로 무한 랜덤 퍼즐을 생성합니다 (N)">
+        🎲 랜덤 도전
+      </button>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="stage-area">
+      <!-- Info & Actions Strip -->
+      <div class="info-strip" id="info-strip">
+        <span id="stage-desc" class="desc-text">방향키(WASD) 또는 스와이프로 빙판 위를 미끄러져 🏁 목표 깃발에 도달하세요.</span>
+        <div class="quick-actions">
+          <button id="btn-hint" class="action-btn gold" title="현재 위치에서 최적의 다음 이동 방향을 표시합니다 (H)">💡 힌트</button>
+          <button id="btn-undo" class="action-btn" title="한 수 되돌리기 (Z)">↩️ 되돌리기</button>
+          <button id="btn-reset" class="action-btn" title="처음 위치로 초기화 (R)">🔄 초기화</button>
+        </div>
+      </div>
+
+      <!-- Canvas Board -->
+      <div class="board-frame" id="board-frame">
+        <canvas id="ice-canvas" width="600" height="600"></canvas>
+
+        <!-- Stage Clear Overlay -->
+        <div id="win-overlay" class="win-overlay hidden">
+          <div class="win-card">
+            <div class="win-icon" id="win-icon">❄️🏁❄️</div>
+            <h2 id="win-title">STAGE 1 클리어!</h2>
+            <div id="win-badge" class="win-badge">🏆 퍼펙트! 최적 이동 달성</div>
+            <p id="win-sub">4번의 이동으로 빙판 미로를 완벽하게 정복했습니다.</p>
+            <div class="win-btns">
+              <button id="btn-win-replay" class="btn-secondary">다시 도전</button>
+              <button id="btn-win-next" class="btn-primary">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Control Dock: D-Pad + Tile Legend -->
+      <div class="control-dock">
+        <div class="dpad-cluster" aria-label="방향 패드">
+          <button class="dpad-btn up" data-dir="0" title="위로 슬라이드 (W / ↑)">⬆</button>
+          <button class="dpad-btn left" data-dir="3" title="왼쪽으로 슬라이드 (A / ←)">⬅</button>
+          <div class="dpad-center" aria-hidden="true">🐧</div>
+          <button class="dpad-btn right" data-dir="1" title="오른쪽으로 슬라이드 (D / →)">➡</button>
+          <button class="dpad-btn down" data-dir="2" title="아래로 슬라이드 (S / ↓)">⬇</button>
+        </div>
+
+        <div class="tile-legend">
+          <div class="legend-item">
+            <span class="legend-chip rock">🪨</span>
+            <div>
+              <strong>얼음 바위</strong>
+              <span>부딪혀 정지</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-chip snow">⏹</span>
+            <div>
+              <strong>눈 정지패드</strong>
+              <span>위에서 바로 정지</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-chip portal">🌀</span>
+            <div>
+              <strong>워프 포털 A/B</strong>
+              <span>같은 방향으로 순간이동</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-chip goal">🏁</span>
+            <div>
+              <strong>목표 깃발</strong>
+              <span>닿는 즉시 클리어!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-legend">
+        <span><b>이동</b> 방향키 / WASD / 스와이프 / D-Pad</span>
+        <span>·</span>
+        <span><b>Z</b> 되돌리기</span>
+        <span>·</span>
+        <span><b>R</b> 초기화</span>
+        <span>·</span>
+        <span><b>H</b> 힌트</span>
+        <span>·</span>
+        <span><b>N</b> 랜덤 도전</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>❄️ 스테이지 선택 (20 Levels)</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div id="stage-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
