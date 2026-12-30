@@ -15,13 +15,14 @@
         <a href="../index.html" class="hub-btn">🏠 허브</a>
         <div class="title-block">
           <h1>🔦 레이저 거울 퍼즐</h1>
-          <span class="subtitle">OPTICS LOGIC PUZZLE · 12 STAGES</span>
+          <span class="subtitle">OPTICS LOGIC · 24 STAGES + INFINITE</span>
         </div>
       </div>
 
       <div class="stage-nav">
         <button id="btn-prev" class="nav-btn" title="이전 스테이지">◀</button>
         <button id="btn-stage-modal" class="stage-pill">
+          <span id="stage-diff-badge" class="diff-dot easy">쉬움</span>
           <span id="stage-num">STAGE 1</span>
           <span class="sep">·</span>
           <span id="stage-title">첫 번째 반사</span>
@@ -37,10 +38,44 @@
         </div>
         <div class="stat-pill">
           <span class="label">클리어</span>
-          <span id="total-cleared" class="val green">0 / 12</span>
+          <span id="total-cleared" class="val green">0 / 24</span>
         </div>
       </div>
     </header>
+
+    <!-- Difficulty Selector Bar -->
+    <section class="diff-bar" aria-label="난이도 선택">
+      <div class="diff-tabs">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="dot easy"></span>
+          <span>쉬움</span>
+          <span class="diff-meta">6×6</span>
+          <span class="diff-count" id="diff-cnt-easy">0/6</span>
+        </button>
+        <button class="diff-btn" data-diff="normal">
+          <span class="dot normal"></span>
+          <span>보통</span>
+          <span class="diff-meta">7×7</span>
+          <span class="diff-count" id="diff-cnt-normal">0/6</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="dot hard"></span>
+          <span>어려움</span>
+          <span class="diff-meta">8×8</span>
+          <span class="diff-count" id="diff-cnt-hard">0/6</span>
+        </button>
+        <button class="diff-btn" data-diff="master">
+          <span class="dot master"></span>
+          <span>마스터</span>
+          <span class="diff-meta">9×9</span>
+          <span class="diff-count" id="diff-cnt-master">0/6</span>
+        </button>
+      </div>
+
+      <button id="btn-random" class="random-btn" title="현재 선택한 난이도로 무한 랜덤 퍼즐을 생성합니다">
+        🎲 랜덤 도전
+      </button>
+    </section>
 
     <!-- Main Workspace -->
     <main class="stage-area">
@@ -107,7 +142,7 @@
         <span>·</span>
         <span><b>우클릭(조각)</b> 회수</span>
         <span>·</span>
-        <span><b>단축키</b> 1: 거울 · 2: 분광기 · 3: 회수 · H: 힌트</span>
+        <span><b>단축키</b> 1: 거울 · 2: 분광기 · 3: 회수 · H: 힌트 · N: 랜덤</span>
       </div>
     </main>
   </div>
@@ -116,10 +151,10 @@
   <div id="stage-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>🔦 스테이지 선택 (12 Levels)</h2>
+        <h2>🔦 스테이지 선택 (24 Levels)</h2>
         <button id="btn-close-modal" class="close-btn">✕</button>
       </div>
-      <div id="stage-grid" class="stage-grid"></div>
+      <div id="stage-modal-body" class="modal-body"></div>
     </div>
   </div>
 
