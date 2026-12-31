@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>💠 프로젝트 람버스 (Project Rhombus) - SsamPong Rhythm</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>💠 PROJECT RHOMBUS</h1>
+          <span class="subtitle">RHYTHM SHIELD ACTION · 5 TRACKS + ENDLESS</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="label">SCORE</span>
+          <span id="hud-score" class="val cyan">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">COMBO</span>
+          <span id="hud-combo" class="val gold">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">HP</span>
+          <span id="hud-hp" class="val rose">♥♥♥♥♥</span>
+        </div>
+        <button id="btn-mute" class="icon-btn" title="사운드 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Stage Wrapper -->
+    <main class="stage-wrap">
+      <!-- Progress Bar -->
+      <div class="progress-bar-wrap">
+        <div id="song-progress-fill" class="progress-bar-fill"></div>
+        <div class="progress-meta">
+          <span id="hud-track-name">트랙을 선택해 시작하세요</span>
+          <span id="hud-acc">100.0%</span>
+        </div>
+      </div>
+
+      <!-- Arena Container -->
+      <div class="arena-frame">
+        <canvas id="rhombus-canvas" width="700" height="700"></canvas>
+
+        <!-- Track Selection Overlay (Menu) -->
+        <div id="menu-overlay" class="overlay">
+          <div class="menu-card">
+            <div class="menu-header">
+              <div class="menu-logo">💠</div>
+              <h2>PROJECT RHOMBUS</h2>
+              <p>음악의 비트에 맞춰 사방에서 날아오는 화살표를 방패로 막아내세요!</p>
+            </div>
+
+            <!-- Arrow Legend -->
+            <div class="arrow-legend">
+              <div class="legend-chip"><span class="swatch cyan"></span><b>파랑</b> 직진</div>
+              <div class="legend-chip"><span class="swatch yellow"></span><b>노랑</b> 180° 반전!</div>
+              <div class="legend-chip"><span class="swatch green"></span><b>초록</b> 90° 회전!</div>
+              <div class="legend-chip"><span class="swatch orange"></span><b>주황</b> 고속 가속!</div>
+            </div>
+
+            <!-- Speed Control -->
+            <div class="speed-row">
+              <span class="speed-label">속도 배율</span>
+              <div class="speed-pills">
+                <button class="speed-btn" data-speed="0.85">0.85× 느리게</button>
+                <button class="speed-btn active" data-speed="1">1.0× 기본</button>
+                <button class="speed-btn" data-speed="1.15">1.15× 빠르게</button>
+              </div>
+            </div>
+
+            <!-- Track List -->
+            <div id="track-list" class="track-list"></div>
+
+            <!-- Endless Survival Button -->
+            <button id="btn-endless" class="endless-btn">
+              <div class="endless-left">
+                <span class="endless-title">♾️ 무한 생존 모드 (ENDLESS SURVIVAL)</span>
+                <span class="endless-sub">갈수록 빨라지는 비트와 모든 기믹 속에서 끝까지 버티세요!</span>
+              </div>
+              <span id="endless-best" class="endless-best">BEST 0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="overlay hidden">
+          <div class="result-card">
+            <h2>⏸ 일시정지</h2>
+            <p class="result-sub">잠시 숨을 고르고 다시 도전하세요.</p>
+            <div class="result-btns">
+              <button id="btn-resume" class="btn-primary">계속하기 ▶</button>
+              <button id="btn-pause-retry" class="btn-secondary">처음부터 🔄</button>
+              <button id="btn-pause-menu" class="btn-secondary">트랙 목록</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Overlay -->
+        <div id="result-overlay" class="overlay hidden">
+          <div class="result-card">
+            <div id="res-grade" class="grade-badge">S</div>
+            <h2 id="res-title">STAGE CLEAR!</h2>
+            <p id="res-track" class="result-sub">NEON PULSE</p>
+
+            <div class="result-grid">
+              <div class="res-box">
+                <span class="r-lbl">SCORE</span>
+                <span id="res-score" class="r-val cyan">0</span>
+              </div>
+              <div class="res-box">
+                <span class="r-lbl">MAX COMBO</span>
+                <span id="res-combo" class="r-val gold">0</span>
+              </div>
+              <div class="res-box">
+                <span class="r-lbl">ACCURACY</span>
+                <span id="res-acc" class="r-val green">100%</span>
+              </div>
+              <div class="res-box">
+                <span class="r-lbl">BLOCK / MISS</span>
+                <span id="res-counts" class="r-val">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="result-btns">
+              <button id="btn-res-retry" class="btn-primary">다시 도전 🔄</button>
+              <button id="btn-res-menu" class="btn-secondary">트랙 선택 📋</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-Game Floating Pause Button -->
+        <button id="btn-ingame-pause" class="floating-pause hidden" title="일시정지 (ESC / Space)">⏸</button>
+      </div>
+
+      <!-- Mobile / Mouse Touch D-Pad Controls -->
+      <div class="touch-pad" aria-label="방향 방패 조작">
+        <button class="pad-btn up" data-dir="0">▲<span>W / ↑</span></button>
+        <div class="pad-mid">
+          <button class="pad-btn left" data-dir="3">◀<span>A / ←</span></button>
+          <div class="pad-center">💠</div>
+          <button class="pad-btn right" data-dir="1">▶<span>D / →</span></button>
+        </div>
+        <button class="pad-btn down" data-dir="2">▼<span>S / ↓</span></button>
+      </div>
+
+      <div class="controls-bar">
+        <span><b>방향키 / WASD</b> 방패 회전</span>
+        <span>·</span>
+        <span><b>마우스 이동 / 터치 버튼</b>으로도 즉시 조준 가능</span>
+        <span>·</span>
+        <span><b>ESC</b> 일시정지 · <b>25콤보</b>마다 HP +1 회복</span>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
