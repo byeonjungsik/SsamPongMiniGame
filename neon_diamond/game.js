@@ -2,7 +2,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.ProjectRhombus = factory();
+    root.NeonDiamond = factory();
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -97,8 +97,8 @@
       desc: '주황색 고속 가속 화살표와 빠른 1/2박 연타 폭풍!'
     },
     {
-      id: 'omega_rhombus',
-      name: 'OMEGA RHOMBUS',
+      id: 'omega_diamond',
+      name: 'OMEGA DIAMOND',
       diff: '마스터',
       diffColor: '#fb7185',
       bpm: 166,
@@ -277,7 +277,7 @@
     return { TRACKS, buildTrackChart, computeArrowPos, computeHitDir };
   }
 
-  const SAVE_KEY = 'ssampong_project_rhombus_v1';
+  const SAVE_KEY = 'ssampong_neon_diamond_v1';
 
   function midiToFreq(m) {
     return 440 * Math.pow(2, (m - 69) / 12);
@@ -1268,7 +1268,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    window.rhombusGame = new RhombusGame();
+    window.neonDiamondGame = new RhombusGame();
   });
 
   return { TRACKS, buildTrackChart, computeArrowPos, computeHitDir };
