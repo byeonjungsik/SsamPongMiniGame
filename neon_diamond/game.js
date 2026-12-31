@@ -540,7 +540,8 @@
     resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = this.canvas.getBoundingClientRect();
-      const size = Math.max(300, Math.floor(rect.width));
+      const size = Math.max(220, Math.floor(rect.width));
+      if (!size) return;
       this.canvas.width = size * dpr;
       this.canvas.height = size * dpr;
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -549,6 +550,10 @@
 
     bindEvents() {
       window.addEventListener('resize', () => this.resizeCanvas());
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => this.resizeCanvas());
+        ro.observe(this.canvas);
+      }
 
       // Keyboard controls (WASD + Arrows + ESC pause)
       window.addEventListener('keydown', e => {

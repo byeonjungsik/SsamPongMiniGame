@@ -212,28 +212,51 @@ body {
 }
 .floating-pause.hidden { display: none; }
 
-/* Overlays */
+/* Overlays — Full-Viewport Responsive Modals */
 .overlay {
-  position: absolute;
-  inset: 8px;
-  border-radius: 15px;
+  position: fixed;
+  inset: 0;
   background: rgba(6, 10, 20, 0.88);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 16px;
-  z-index: 20;
+  padding: 16px 14px;
+  z-index: 60;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .overlay.hidden { display: none; }
 
 .menu-card {
   width: 100%;
   max-width: 520px;
+  margin: auto 0;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(9, 14, 28, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   gap: 11px;
+}
+
+.menu-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.menu-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: var(--cyan);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
 .menu-header {
@@ -350,8 +373,8 @@ body {
   flex-shrink: 0;
 }
 .track-info { display: flex; flex-direction: column; min-width: 0; }
-.track-name { font-size: 0.88rem; font-weight: 800; letter-spacing: 0.02em; }
-.track-meta { font-size: 0.7rem; color: var(--muted); }
+.track-name { font-size: 0.88rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-meta { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track-right {
   display: flex;
   align-items: center;
@@ -412,6 +435,7 @@ body {
 /* Result & Pause Card */
 .result-card {
   width: min(94%, 380px);
+  margin: auto 0;
   padding: 26px 22px;
   border-radius: 18px;
   background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
@@ -551,9 +575,117 @@ body {
 }
 .controls-bar b { color: #cbd5e1; }
 
-@media (max-width: 600px) {
-  .menu-card { gap: 8px; }
-  .track-btn { padding: 8px 10px; }
-  .speed-row { flex-direction: column; align-items: stretch; }
-  .speed-pills { justify-content: center; }
+@media (max-width: 640px) {
+  body {
+    padding: 8px;
+    min-height: 100dvh;
+  }
+  .app-shell {
+    gap: 8px;
+  }
+  .top-bar {
+    padding: 8px 10px;
+    border-radius: 13px;
+    gap: 6px;
+  }
+  .brand-group {
+    gap: 8px;
+  }
+  .hub-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .title-block h1 {
+    font-size: 0.92rem;
+  }
+  .title-block .subtitle {
+    display: none;
+  }
+  .hud-stats {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .stat-pill {
+    flex: 1;
+    justify-content: center;
+    padding: 5px 6px;
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+  .stat-pill .label {
+    font-size: 0.62rem;
+  }
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .progress-bar-wrap {
+    height: 22px;
+  }
+  .progress-meta {
+    font-size: 0.72rem;
+    padding: 0 10px;
+  }
+  .arena-frame {
+    width: min(100%, calc(100dvh - 300px), 420px);
+    min-width: 240px;
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .touch-pad {
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .pad-btn {
+    width: 82px;
+    height: 46px;
+    border-radius: 12px;
+    touch-action: manipulation;
+  }
+  .pad-btn span {
+    display: none;
+  }
+  .pad-center {
+    width: 40px;
+    height: 40px;
+  }
+  .controls-bar {
+    display: none;
+  }
+  .menu-card {
+    padding: 15px 13px;
+    gap: 9px;
+    border-radius: 16px;
+  }
+  .menu-logo { font-size: 1.6rem; }
+  .menu-header h2 { font-size: 1.12rem; }
+  .menu-header p { font-size: 0.75rem; }
+  .speed-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .speed-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .speed-btn {
+    padding: 6px 4px;
+    font-size: 0.72rem;
+  }
+  .track-btn {
+    padding: 9px 10px;
+  }
+  .track-name { font-size: 0.84rem; }
+  .track-meta { font-size: 0.67rem; }
+  .track-score { display: none; }
+  .endless-btn {
+    padding: 10px 11px;
+  }
+  .endless-title { font-size: 0.82rem; }
+  .endless-sub { font-size: 0.66rem; }
 }
