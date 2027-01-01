@@ -126,7 +126,6 @@
       this.activeSyncIdx = -1;
 
       this.bindEvents();
-      this.renderRecent();
       this.updateFavBadge();
       requestAnimationFrame(ts => this.syncTick(ts));
     }
@@ -134,12 +133,16 @@
     loadStore() {
       try {
         const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+        // Clear any legacy recent search history cleanly
+        if (parsed.recent) {
+          delete parsed.recent;
+          localStorage.setItem(SAVE_KEY, JSON.stringify({ favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [] }));
+        }
         return {
-          recent: Array.isArray(parsed.recent) ? parsed.recent : [],
           favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
         };
       } catch {
-        return { recent: [], favorites: [] };
+        return { favorites: [] };
       }
     }
 
@@ -267,34 +270,6 @@
       });
     }
 
-    addRecent(q) {
-      this.store.recent = [q, ...this.store.recent.filter(x => x !== q)].slice(0, 6);
-      this.saveStore();
-      this.renderRecent();
-    }
-
-    renderRecent() {
-      const row = document.getElementById('recent-row');
-      const list = document.getElementById('recent-list');
-      if (!this.store.recent.length) {
-        row.classList.add('hidden');
-        return;
-      }
-      row.classList.remove('hidden');
-      list.innerHTML = '';
-      this.store.recent.forEach(q => {
-        const b = document.createElement('button');
-        b.className = 'chip';
-        b.textContent = q;
-        b.addEventListener('click', () => {
-          document.getElementById('search-input').value = q;
-          document.getElementById('btn-clear-input').classList.remove('hidden');
-          this.searchSongs(q);
-        });
-        list.appendChild(b);
-      });
-    }
-
     async fetchJsonSafe(url, timeoutMs = 9000) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -315,7 +290,6 @@
       btn.disabled = true;
       btn.textContent = '검색 중...';
       listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">🔎</div><p>"${this.escapeHtml(query)}" 가사를<br />전 세계 데이터베이스에서 찾는 중...</p></div>`;
-      this.addRecent(query);
 
       try {
         // 1. Parallel search: LRCLIB (multilingual lyrics + synced LRC) & iTunes (covers + canonical names + 30s preview)
