@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎤 쌈뽕 글로벌 가사 검색기 (Global Lyrics Finder)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-btn">🏠 허브</a>
+        <div class="title-block">
+          <h1>🎤 글로벌 가사 검색기</h1>
+          <span class="subtitle">MULTILINGUAL LYRICS · 12 LANGUAGES TRANSLATION & SYNC</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-favorites" class="pill-btn" title="저장해 둔 즐겨찾기 곡 보기">
+          ⭐ 즐겨찾기 <span id="fav-count" class="count-badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Hero -->
+    <section class="search-card">
+      <form id="search-form" class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="노래 제목이나 가수를 입력하세요 (한국어 · English · 日本語 · 中文 · Español...)"
+          autocomplete="off"
+          required
+        />
+        <button type="button" id="btn-clear-input" class="clear-input hidden" title="지우기">✕</button>
+        <button type="submit" id="btn-search" class="search-submit">가사 찾기</button>
+      </form>
+
+      <!-- Multilingual Quick Sample Chips -->
+      <div class="quick-chips">
+        <span class="chip-label">🌍 다국어 예시:</span>
+        <button class="chip" data-q="밤양갱 비비">🇰🇷 밤양갱</button>
+        <button class="chip" data-q="APT. ROSE">🇺🇸 APT.</button>
+        <button class="chip" data-q="YOASOBI アイドル">🇯🇵 アイドル</button>
+        <button class="chip" data-q="周杰伦 晴天">🇨🇳 晴天</button>
+        <button class="chip" data-q="Luis Fonsi Despacito">🇪🇸 Despacito</button>
+        <button class="chip" data-q="Stromae Papaoutai">🇫🇷 Papaoutai</button>
+      </div>
+
+      <!-- Recent History -->
+      <div id="recent-row" class="recent-row hidden">
+        <span class="chip-label">🕘 최근 검색:</span>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace">
+      <!-- Left: Search Results List -->
+      <aside class="results-panel">
+        <div class="panel-head">
+          <h2 id="results-heading">검색 결과</h2>
+          <span id="results-count" class="muted-tag">0곡</span>
+        </div>
+        <div id="results-list" class="results-list">
+          <div class="empty-state">
+            <div class="empty-icon">🎶</div>
+            <p>위 검색창에 노래 제목을 입력하면<br />전 세계 언어의 가사를 바로 찾아드립니다.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Lyrics Viewer & Translator -->
+      <main class="lyrics-panel">
+        <!-- Empty Welcome -->
+        <div id="lyrics-empty" class="lyrics-empty">
+          <div class="empty-big-icon">🎤🌍</div>
+          <h2>노래를 검색하고 곡을 선택해 주세요</h2>
+          <p>
+            한국어 · 영어 · 일본어 · 중국어 · 스페인어 등 전 세계 곡의 가사를 찾고,<br />
+            <b>12개국 언어 번역 대조 보기</b>와 <b>발음 읽기(로마자)</b>, <b>노래방 싱크 타이머</b>까지 바로 이용할 수 있어요!
+          </p>
+        </div>
+
+        <!-- Active Song View -->
+        <div id="lyrics-content" class="lyrics-content hidden">
+          <!-- Track Meta Header -->
+          <div class="track-hero">
+            <div class="cover-wrap">
+              <img id="track-cover" src="" alt="앨범 커버" class="hidden" />
+              <div id="track-cover-fallback" class="cover-fallback">🎵</div>
+            </div>
+            <div class="track-meta">
+              <div class="track-badges">
+                <span id="badge-lang" class="meta-badge cyan">감지 중...</span>
+                <span id="badge-sync" class="meta-badge green hidden">⏱️ 싱크 가사 지원</span>
+                <span id="badge-duration" class="meta-badge">0:00</span>
+              </div>
+              <h2 id="track-title">노래 제목</h2>
+              <p id="track-artist">아티스트 · 앨범</p>
+              <div class="hero-btns">
+                <button id="btn-toggle-fav" class="mini-btn">☆ 즐겨찾기</button>
+                <button id="btn-copy-lyrics" class="mini-btn">📋 가사 복사</button>
+                <button id="btn-download-txt" class="mini-btn">⬇️ .TXT</button>
+                <button id="btn-download-lrc" class="mini-btn hidden">⬇️ .LRC</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audio Preview & Sync Timer Bar -->
+          <div id="player-strip" class="player-strip">
+            <div id="preview-box" class="preview-box hidden">
+              <span class="player-tag">🎧 30초 미리듣기</span>
+              <audio id="audio-preview" controls preload="none"></audio>
+            </div>
+            <div id="sync-controls" class="sync-controls hidden">
+              <button id="btn-sync-play" class="sync-btn">▶ 싱크 타이머 시작</button>
+              <button id="btn-sync-reset" class="sync-btn secondary">⏮ 0:00</button>
+              <span id="sync-clock" class="sync-clock">00:00</span>
+              <span class="sync-hint">줄을 클릭하면 그 시간으로 이동</span>
+            </div>
+          </div>
+
+          <!-- Multilingual Translation & View Toolbar -->
+          <div class="translate-bar">
+            <div class="trans-left">
+              <label for="target-lang" class="trans-label">🌍 번역 언어</label>
+              <select id="target-lang" class="lang-select">
+                <option value="ko" selected>🇰🇷 한국어 (Korean)</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="ja">🇯🇵 日本語 (Japanese)</option>
+                <option value="zh-CN">🇨🇳 中文 简体 (Chinese)</option>
+                <option value="zh-TW">🇹🇼 中文 繁體 (Traditional)</option>
+                <option value="es">🇪🇸 Español (Spanish)</option>
+                <option value="fr">🇫🇷 Français (French)</option>
+                <option value="de">🇩🇪 Deutsch (German)</option>
+                <option value="vi">🇻🇳 Tiếng Việt (Vietnamese)</option>
+                <option value="th">🇹🇭 ไทย (Thai)</option>
+                <option value="ru">🇷🇺 Русский (Russian)</option>
+                <option value="it">🇮🇹 Italiano (Italian)</option>
+              </select>
+              <button id="btn-translate" class="translate-btn">✨ 번역하기</button>
+            </div>
+
+            <div class="trans-right">
+              <div class="view-tabs" role="tablist">
+                <button class="view-tab active" data-view="orig">원문</button>
+                <button class="view-tab" data-view="dual">원문+번역</button>
+                <button class="view-tab" data-view="trans">번역만</button>
+              </div>
+              <button id="btn-roman" class="toggle-btn" title="비라틴 언어의 발음(로마자) 읽기 표시">🗣️ 발음</button>
+              <div class="font-ctrl">
+                <button id="btn-font-dec" class="font-btn" title="글자 작게">A-</button>
+                <button id="btn-font-inc" class="font-btn" title="글자 크게">A+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status / Toast Banner -->
+          <div id="trans-status" class="trans-status hidden"></div>
+
+          <!-- Lyrics Body -->
+          <div id="lyrics-body" class="lyrics-body"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Favorites Modal -->
+  <div id="fav-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⭐ 저장한 즐겨찾기 곡</h2>
+        <button id="btn-close-fav" class="close-btn">✕</button>
+      </div>
+      <div id="fav-list" class="fav-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
