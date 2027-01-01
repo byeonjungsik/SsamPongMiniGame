@@ -108,14 +108,38 @@
           <!-- Audio Preview & Sync Timer Bar -->
           <div id="player-strip" class="player-strip">
             <div id="preview-box" class="preview-box hidden">
-              <span class="player-tag">🎧 30초 미리듣기</span>
-              <audio id="audio-preview" controls preload="none"></audio>
+              <div class="preview-top">
+                <span class="player-tag">🎧 30초 미리듣기 연동</span>
+                <audio id="audio-preview" controls preload="none"></audio>
+              </div>
+              <div id="preview-sync-row" class="preview-sync-row hidden">
+                <span class="sync-offset-label">구간 시작 위치: <b id="preview-offset-val">0:00</b></span>
+                <div class="offset-btns">
+                  <button type="button" class="offset-btn" data-delta="-10">-10s</button>
+                  <button type="button" class="offset-btn" data-delta="-2">-2s</button>
+                  <button type="button" class="offset-btn" data-delta="2">+2s</button>
+                  <button type="button" class="offset-btn" data-delta="10">+10s</button>
+                  <button type="button" id="btn-calibrate-sync" class="offset-btn accent" title="미리듣기에서 지금 들리는 가사 줄을 클릭해 싱크를 딱 맞춥니다">🎯 들리는 줄로 맞추기</button>
+                </div>
+              </div>
             </div>
+
+            <!-- Live Now-Singing Spotlight Banner (auto-changes with audio preview / timer!) -->
+            <div id="now-singing-box" class="now-singing-box hidden">
+              <div class="ns-head">
+                <span id="ns-badge" class="ns-badge">🎵 재생 중 가사</span>
+                <span id="ns-time" class="ns-time">00:00</span>
+              </div>
+              <div id="ns-current" class="ns-current">미리듣기를 재생하면 나오는 가사가 여기에 실시간으로 바뀝니다</div>
+              <div id="ns-trans" class="ns-trans hidden"></div>
+              <div id="ns-next" class="ns-next"></div>
+            </div>
+
             <div id="sync-controls" class="sync-controls hidden">
-              <button id="btn-sync-play" class="sync-btn">▶ 싱크 타이머 시작</button>
+              <button id="btn-sync-play" class="sync-btn">▶ 수동 싱크 타이머</button>
               <button id="btn-sync-reset" class="sync-btn secondary">⏮ 0:00</button>
               <span id="sync-clock" class="sync-clock">00:00</span>
-              <span class="sync-hint">줄을 클릭하면 그 시간으로 이동</span>
+              <span class="sync-hint">가사 줄 클릭 시 해당 위치로 이동</span>
             </div>
           </div>
 

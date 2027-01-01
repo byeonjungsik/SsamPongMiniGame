@@ -455,13 +455,18 @@ body {
 }
 .preview-box {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+.preview-top {
+  display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: rgba(7, 11, 20, 0.65);
-  border: 1px solid var(--border);
 }
 .player-tag {
   font-size: 0.76rem;
@@ -473,6 +478,111 @@ body {
   flex: 1;
   min-width: 200px;
   height: 34px;
+}
+
+.preview-sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.18);
+}
+.sync-offset-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.sync-offset-label b {
+  color: #7dd3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.offset-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.offset-btn {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.offset-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.18);
+}
+.offset-btn.accent {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+}
+.offset-btn.accent.calibrating {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.34);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+
+/* Live Now-Singing Spotlight Banner */
+.now-singing-box {
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.16));
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 8px 26px rgba(14, 165, 233, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ns-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.ns-badge {
+  color: #6ee7b7;
+  letter-spacing: 0.03em;
+}
+.ns-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #7dd3fc;
+}
+.ns-current {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.4;
+  transition: opacity 0.16s ease;
+}
+.ns-trans {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  line-height: 1.38;
+}
+.ns-next {
+  font-size: 0.78rem;
+  color: rgba(203, 213, 225, 0.62);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lyrics-body.calibrating .lyric-line.clickable {
+  border-left-color: rgba(251, 191, 36, 0.4);
+}
+.lyrics-body.calibrating .lyric-line.clickable:hover {
+  background: rgba(251, 191, 36, 0.22);
+  border-left-color: #fbbf24;
 }
 
 .sync-controls {
@@ -601,13 +711,37 @@ body {
 .font-ctrl { display: inline-flex; gap: 4px; }
 
 .trans-status {
-  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
   border-radius: 10px;
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.3);
   color: #bae6fd;
   font-size: 0.8rem;
   font-weight: 700;
+}
+.trans-status.official {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #a7f3d0;
+}
+.trans-switch-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.7);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.trans-switch-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.22);
 }
 
 /* Lyrics Body */
